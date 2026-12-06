@@ -1,10 +1,18 @@
-# Kyron Studio
+# Kyron Studio: news ticker and lower third maker for OBS and vMix
 
-**Create scrolling video tickers and transparent lower thirds on Windows and Mac.**
+**Create scrolling news tickers, crawls and transparent lower thirds as looping video files on Windows and Mac. Export WebM VP9 or MOV ProRes 4444 with an alpha channel, or MP4 H.264, from 720p to 4K. Add the video to OBS Studio as a Media Source, to vMix as a video input, or drop it into Resolume, Premiere or DaVinci Resolve.**
 
 **[Get Kyron Studio · $4 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590)** · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
 Type your text, add a logo or client artwork, and export a looping video for a live show, venue screen or edit. Choose WebM or MOV for transparency and MP4 for an opaque overlay. Rendering runs offline after installation.
+
+## What people use Kyron Studio for
+
+- **Livestream news ticker:** a scrolling headline or sponsor crawl along the bottom of an OBS or vMix stream.
+- **Transparent lower thirds:** speaker names and titles for conferences, church services, podcasts and webinars, with your logo.
+- **Breaking news and sports bars:** ready-made Breaking, News, Sports and Business designs you can edit.
+- **Venue and LED screens:** a looping text crawl for lobbies, stages and event signage.
+- **Video edits:** a transparent MOV overlay for Premiere, DaVinci Resolve or Final Cut.
 
 ## Purchase and install
 
@@ -111,6 +119,23 @@ Save/open projects with **Ctrl+S / Ctrl+O** on Windows or **⌘S / ⌘O** on mac
 Projects are compatible across platforms, including older Kajron Studio projects.
 Projects embed their used graphics, but do not embed font files. No user graphics,
 fonts or projects are shipped in releases.
+
+## Frequently asked questions
+
+### How do I add a scrolling ticker to OBS?
+Export a WebM or MOV ticker from Kyron Studio, then in OBS add a **Media Source**, choose the file and turn on **Loop**. The transparent background keeps your scene visible behind the text. No browser source, web server or plugin is needed.
+
+### How do I use a lower third in vMix?
+Add the exported MOV or WebM file as a video input in vMix, set it to loop, and place it as an overlay over your program.
+
+### Which format keeps transparency?
+WebM VP9 and MOV (PNG or ProRes 4444) keep an alpha channel. MP4 H.264 has no transparency and is best for an opaque bar.
+
+### Does it need the internet?
+No. Kyron Studio renders videos offline after installation.
+
+### Can I use my own fonts and logos?
+Yes. Import TTF, OTF, WOFF or WOFF2 fonts and PNG, JPG, WebP or SVG logos, with up to 12 image layers.
 
 ## Source, build and verification
 
