@@ -6,6 +6,16 @@
 
 Type your text, add a logo or client artwork, and export a looping video for a live show, venue screen or edit. Choose WebM or MOV for transparency and MP4 for an opaque overlay. Rendering runs offline after installation.
 
+## See Kyron Studio
+
+![Kyron Studio desktop interface with text controls, live preview and ticker designs](assets/demo/kyron-studio-interface.png)
+
+![Animated LIVE ticker over a sample production background](assets/demo/kyron-ticker-demo.gif)
+
+[Watch the MP4 preview](assets/demo/kyron-ticker-demo.mp4) · [Try the transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov) · [Using Kyron Studio with vMix](docs/VMIX.md)
+
+The animation shows the app's ticker renderer over a sample background. The MOV sample preserves the transparent area for compositing.
+
 ## What people use Kyron Studio for
 
 - **Livestream news ticker:** a scrolling headline or sponsor crawl along the bottom of an OBS or vMix stream.
