@@ -2,6 +2,8 @@
 
 **Create scrolling news tickers, crawls and transparent lower thirds as looping video files on Windows and Mac. Export WebM VP9 or MOV ProRes 4444 with an alpha channel, or MP4 H.264, from 720p to 4K. Add the video to OBS Studio as a Media Source, to vMix as a video input, or drop it into Resolume, Premiere or DaVinci Resolve.**
 
+By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
+
 **[Get Kyron Studio · $4 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590)** · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
 [![Kyron Studio on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346241&theme=dark)](https://www.producthunt.com/posts/kyron-studio?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-kyron-studio)
