@@ -12,13 +12,21 @@ Type your text, add a logo or client artwork, and export a looping video for a l
 
 ## See Kyron Studio
 
+![LIVE and Sports tickers made in Kyron Studio, shown over a sample background](assets/demo/kyron-live-and-sports-tickers.gif)
+
+**[Watch the 28-second demo (MP4)](assets/demo/kyron-studio-demo-1080p.mp4)** · [Try the transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov) · [Using Kyron Studio with vMix](docs/VMIX.md)
+
 ![Kyron Studio desktop interface with text controls, live preview and ticker designs](assets/demo/kyron-studio-interface.png)
+
+![Sports ticker exported from Kyron Studio over a sample background](assets/demo/kyron-sports-ticker.png)
 
 ![Animated LIVE ticker over a sample production background](assets/demo/kyron-ticker-demo.gif)
 
-[Watch the MP4 preview](assets/demo/kyron-ticker-demo.mp4) · [Try the transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov) · [Using Kyron Studio with vMix](docs/VMIX.md)
+The demos show the app's own exports over sample backgrounds. WebM and MOV exports keep the transparent area for compositing.
 
-The animation shows the app's ticker renderer over a sample background. The MOV sample preserves the transparent area for compositing.
+### Get it
+
+**[Buy Kyron Studio on itch.io · $4 once](https://srdjankotarlic.itch.io/kyron-studio)** · Windows 10/11 and Apple Silicon Mac · no subscription · instant download after payment
 
 ## What people use Kyron Studio for
 
@@ -166,7 +174,7 @@ own licenses. See [third party notices](THIRD_PARTY_NOTICES.md),
 [build instructions](docs/BUILD.md) and [validation notes](docs/VALIDATION.md).
 Exact encoder source archives and build recipes accompany the binary downloads.
 
-Found a problem? [Open an issue](https://github.com/srdjankotarlic/kajron-atomic-studio/issues)
+Found a problem? [Open an issue](https://github.com/srdjankotarlic/kyron-studio/issues)
 with your OS, app version, export format and steps to reproduce it. Please use
 sample text rather than private projects.
 
