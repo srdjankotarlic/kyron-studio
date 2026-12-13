@@ -4,7 +4,7 @@
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
 
-**[Get Kyron Studio · $4 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590)** · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
+**[Buy Kyron Studio on itch.io · $4 minimum](https://srdjankotarlic.itch.io/kyron-studio)** · [GitHub purchase · $4](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590) · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
 [![Kyron Studio on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346241&theme=dark)](https://www.producthunt.com/posts/kyron-studio?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-kyron-studio)
 
@@ -30,6 +30,10 @@ The animation shows the app's ticker renderer over a sample background. The MOV 
 
 ## Purchase and install
 
+**[Get the installers on itch.io from $4](https://srdjankotarlic.itch.io/kyron-studio)** without a GitHub account. After payment, use the download page or the link in your receipt. Choose Windows Setup or the Apple Silicon Mac ZIP. You only need to buy once.
+
+**If you prefer GitHub Sponsors**
+
 1. Open the [Kyron Studio purchase page](https://srdjankotarlic.github.io/protimer/kyron-studio/) for current pricing and checkout.
 2. Accept the installation invitation using the same personal GitHub account used to buy.
 3. Open the download page from the purchase page and select your installer.
@@ -37,7 +41,7 @@ The animation shows the app's ticker renderer over a sample background. The MOV 
 | System | Installer |
 | --- | --- |
 | Windows 10/11 x64 | Run `Kyron-Studio-Windows-Setup.exe`. |
-| macOS 13+ on Apple Silicon | Extract `Kyron-Studio-macOS.zip` and move the app to Applications. |
+| macOS 13+ on Apple Silicon | Extract the Mac ZIP from your store and move the app to Applications. |
 
 The app starts in English. Choose **Srpski** from the language menu to switch. Your preference is saved and your ticker text stays as entered.
 
