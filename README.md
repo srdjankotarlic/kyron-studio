@@ -165,7 +165,7 @@ Yes. Import TTF, OTF, WOFF or WOFF2 fonts and PNG, JPG, WebP or SVG logos, with 
 
 ## More tools for live production
 
-[StageDeck](https://github.com/srdjankotarlic/stagedeck) (free PowerPoint and PDF cue desk for live events) · [ProTimer](https://github.com/srdjankotarlic/protimer) (stage timer) · [PPTBridge SK](https://github.com/srdjankotarlic/pptbridge-sk-obs) (PowerPoint and PDF slides in OBS) · [Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)
+[StageDeck](https://github.com/srdjankotarlic/stagedeck) ($2 PowerPoint and PDF cue desk for live events) · [ProTimer](https://github.com/srdjankotarlic/protimer) (stage timer) · [PPTBridge SK](https://github.com/srdjankotarlic/pptbridge-sk-obs) (PowerPoint and PDF slides in OBS) · [Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)
 
 ## Source, build and verification
 
