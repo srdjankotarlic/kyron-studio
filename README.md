@@ -4,7 +4,7 @@
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
 
-**[Buy Kyron Studio on itch.io · $5 minimum](https://srdjankotarlic.itch.io/kyron-studio)** · [GitHub purchase · $5](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590) · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
+**[Buy Kyron Studio on itch.io · $5 minimum](https://srdjankotarlic.itch.io/kyron-studio)** · [GitHub purchase · $5](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312) · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
 [![Kyron Studio on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346241&theme=dark)](https://www.producthunt.com/posts/kyron-studio?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-kyron-studio)
 
