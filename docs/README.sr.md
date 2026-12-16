@@ -2,7 +2,7 @@
 
 **Napravi pokretni video-kajron ili natpis sa prozirnom pozadinom na Windows i Mac računaru.**
 
-**[Kupi Kyron Studio na itch.io · $4 jednom](https://srdjankotarlic.itch.io/kyron-studio)** · [Kupovina preko GitHub-a](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [English](../README.md)
+**[Kupi Kyron Studio na itch.io · $5 jednom](https://srdjankotarlic.itch.io/kyron-studio)** · [Kupovina preko GitHub-a](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [English](../README.md)
 
 ![LIVE i sportski kajron napravljeni u Kyron Studiju, preko uzorka pozadine](../assets/demo/kyron-live-and-sports-tickers.gif)
 

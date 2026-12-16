@@ -4,7 +4,7 @@
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
 
-**[Buy Kyron Studio on itch.io · $4 minimum](https://srdjankotarlic.itch.io/kyron-studio)** · [GitHub purchase · $4](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590) · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
+**[Buy Kyron Studio on itch.io · $5 minimum](https://srdjankotarlic.itch.io/kyron-studio)** · [GitHub purchase · $5](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=691590) · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
 [![Kyron Studio on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346241&theme=dark)](https://www.producthunt.com/posts/kyron-studio?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-kyron-studio)
 
@@ -26,7 +26,7 @@ The demos show the app's own exports over sample backgrounds. WebM and MOV expor
 
 ### Get it
 
-**[Buy Kyron Studio on itch.io · $4 once](https://srdjankotarlic.itch.io/kyron-studio)** · Windows 10/11 and Apple Silicon Mac · no subscription · instant download after payment
+**[Buy Kyron Studio on itch.io · $5 once](https://srdjankotarlic.itch.io/kyron-studio)** · Windows 10/11 and Apple Silicon Mac · no subscription · instant download after payment
 
 ## What people use Kyron Studio for
 
@@ -38,7 +38,7 @@ The demos show the app's own exports over sample backgrounds. WebM and MOV expor
 
 ## Purchase and install
 
-**[Get the installers on itch.io from $4](https://srdjankotarlic.itch.io/kyron-studio)** without a GitHub account. After payment, use the download page or the link in your receipt. Choose Windows Setup or the Apple Silicon Mac ZIP. You only need to buy once.
+**[Get the installers on itch.io from $5](https://srdjankotarlic.itch.io/kyron-studio)** without a GitHub account. After payment, use the download page or the link in your receipt. Choose Windows Setup or the Apple Silicon Mac ZIP. You only need to buy once.
 
 **If you prefer GitHub Sponsors**
 
@@ -165,7 +165,7 @@ Yes. Import TTF, OTF, WOFF or WOFF2 fonts and PNG, JPG, WebP or SVG logos, with 
 
 ## More tools for live production
 
-[StageDeck](https://github.com/srdjankotarlic/stagedeck) ($2 PowerPoint and PDF cue desk for live events) · [ProTimer](https://github.com/srdjankotarlic/protimer) (stage timer) · [PPTBridge SK](https://github.com/srdjankotarlic/pptbridge-sk-obs) (PowerPoint and PDF slides in OBS) · [Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)
+[StageDeck](https://github.com/srdjankotarlic/stagedeck) ($3 PowerPoint and PDF cue desk for live events) · [ProTimer](https://github.com/srdjankotarlic/protimer) (stage timer) · [PPTBridge SK](https://github.com/srdjankotarlic/pptbridge-sk-obs) (PowerPoint and PDF slides in OBS) · [Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)
 
 ## Source, build and verification
 
