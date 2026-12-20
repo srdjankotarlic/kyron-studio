@@ -16,6 +16,8 @@ Type your text, add a logo or client artwork, and export a looping video for a l
 
 **[Watch the 28-second demo (MP4)](assets/demo/kyron-studio-demo-1080p.mp4)** · [Try the transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov) · [Using Kyron Studio with vMix](docs/VMIX.md)
 
+[Check a ticker over your own footage in 12 seconds · English / Deutsch](docs/alpha-check/)
+
 ![Kyron Studio desktop interface with text controls, live preview and ticker designs](assets/demo/kyron-studio-interface.png)
 
 ![Sports ticker exported from Kyron Studio over a sample background](assets/demo/kyron-sports-ticker.png)
