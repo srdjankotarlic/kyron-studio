@@ -4,7 +4,9 @@
 
 By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
 
-**[GitHub Sponsors · $5 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** · or [itch.io](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=readme)
+1. **[GitHub Sponsors · $5 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — use your personal GitHub account. Your download invitation may take some time to arrive.
+2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=readme)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
+3. [Gumroad](https://kotagimna.gumroad.com/l/kyron-studio) — another option if neither checkout works for you.
 
 [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
@@ -42,8 +44,11 @@ The demos show the app's own exports over sample backgrounds. WebM and MOV expor
 
 ## Purchase and install
 
-1. **[GitHub Sponsors · $5 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — use a personal GitHub account. Accept the private repository invitation, then [open your downloads](https://github.com/protimer-downloads/kyron-installers/releases/latest).
-2. **[itch.io](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=install)** — no GitHub account needed. Use the download link in your receipt.
+Choose one option. If you already paid, use your original purchase link or invitation.
+
+1. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — wait for the invitation and accept it with the personal account you used to pay. Then [open your downloads](https://github.com/protimer-downloads/kyron-installers/releases/latest).
+2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=install)** — download on the confirmation page immediately after payment or use the link in your receipt.
+3. [Gumroad](https://kotagimna.gumroad.com/l/kyron-studio) — if you use this alternative, keep the download link in your receipt.
 
 | System | Installer |
 | --- | --- |

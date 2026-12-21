@@ -2,7 +2,11 @@
 
 **Napravi pokretni video-kajron ili natpis sa prozirnom pozadinom na Windows i Mac računaru.**
 
-**[GitHub Sponsors · $5 jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** · ili [itch.io](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=readme_sr) · [English](../README.md)
+1. **[GitHub Sponsors · 5 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — koristi lični GitHub nalog. Pozivnica za preuzimanje može da kasni.
+2. **[itch.io · Preuzmi odmah](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=readme_sr)** — preuzimanje je dostupno čim uplata bude potvrđena, bez čekanja pozivnice.
+3. [Gumroad](https://kotagimna.gumroad.com/l/kyron-studio) — ako ti prve dve opcije ne odgovaraju.
+
+[English](../README.md)
 
 ![LIVE i sportski kajron napravljeni u Kyron Studiju, preko uzorka pozadine](../assets/demo/kyron-live-and-sports-tickers.gif)
 
@@ -12,8 +16,11 @@ Unesi tekst, dodaj logotip ili grafiku klijenta i izvezi video za prenos, ekran 
 
 ## Kupovina i instalacija
 
-1. **[GitHub Sponsors · 5 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — koristi lični GitHub nalog. Prihvati pozivnicu i [preuzmi instalere](https://github.com/protimer-downloads/kyron-installers/releases/latest).
-2. **[itch.io](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=install_sr)** — bez GitHub naloga. Koristi link iz potvrde o kupovini.
+Izaberi samo jednu opciju. Ako si već platio, nema potrebe za novom kupovinom.
+
+1. **[GitHub Sponsors](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — sačekaj pozivnicu i prihvati je sa naloga kojim si platio. Zatim [otvori preuzimanja](https://github.com/protimer-downloads/kyron-installers/releases/latest).
+2. **[itch.io · Preuzmi odmah](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=install_sr)** — otvori stranicu za preuzimanje posle potvrde uplate ili koristi link iz potvrde o kupovini.
+3. [Gumroad](https://kotagimna.gumroad.com/l/kyron-studio) — ako ti prve dve opcije ne odgovaraju, link za preuzimanje dobićeš u potvrdi o kupovini.
 
 | Računar | Instalater |
 | --- | --- |
