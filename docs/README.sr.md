@@ -2,7 +2,7 @@
 
 **Napravi pokretni video-kajron ili natpis sa prozirnom pozadinom na Windows i Mac računaru.**
 
-**[Kupi Kyron Studio na itch.io · $5 jednom](https://srdjankotarlic.itch.io/kyron-studio)** · [Kupovina preko GitHub-a](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [English](../README.md)
+**[GitHub Sponsors · $5 jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** · ili [itch.io](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=readme_sr) · [English](../README.md)
 
 ![LIVE i sportski kajron napravljeni u Kyron Studiju, preko uzorka pozadine](../assets/demo/kyron-live-and-sports-tickers.gif)
 
@@ -12,13 +12,12 @@ Unesi tekst, dodaj logotip ili grafiku klijenta i izvezi video za prenos, ekran 
 
 ## Kupovina i instalacija
 
-1. Na [stranici za kupovinu](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) proveri aktuelnu cenu i otvori uputstvo za plaćanje.
-2. Prihvati pozivnicu preko istog ličnog GitHub naloga kojim je izvršena uplata.
-3. Otvori preuzimanja sa stranice za kupovinu i izaberi instalater.
+1. **[GitHub Sponsors · 5 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — koristi lični GitHub nalog. Prihvati pozivnicu i [preuzmi instalere](https://github.com/protimer-downloads/kyron-installers/releases/latest).
+2. **[itch.io](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=install_sr)** — bez GitHub naloga. Koristi link iz potvrde o kupovini.
 
 | Računar | Instalater |
 | --- | --- |
-| Windows 10/11 x64 | Pokreni `Kyron-Studio-Windows-Setup.exe` ili raspakuj ceo prenosivi paket i pokreni `Kyron Studio.exe`. |
+| Windows 10/11 x64 | Pokreni `Kyron-Studio-Windows-Setup.exe`. |
 | Mac sa Apple Silicon procesorom, macOS 13+ | Raspakuj `Kyron-Studio-macOS.zip` i premesti aplikaciju u Applications. |
 
 Podrazumevani jezik je engleski. Izaberi **Srpski** u meniju za jezik. Izbor ostaje sačuvan, a tekst kajrona ostaje onakav kakav si uneo.
