@@ -4,19 +4,19 @@ Kyron Studio renders tickers and lower thirds as video files. Create the graphic
 
 ## The editor
 
-![Kyron Studio desktop editor showing text, a transparent preview and editable ticker designs](../assets/demo/kyron-studio-interface.png)
+![Kyron Studio desktop editor showing text settings and a LIVE ticker over a transparent preview](../assets/demo/kyron-studio-transparent-1600.webp)
 
 The desktop interface has text, style and motion controls, a live preview, 15 designs, font import, artwork layers and video export. This is a capture of the English interface.
 
 ## See a ticker in motion
 
-![Scrolling LIVE ticker rendered by Kyron Studio over a sample background](../assets/demo/kyron-ticker-demo.gif)
+![Scrolling LIVE ticker rendered by Kyron Studio over footage of a ferry leaving harbour](../assets/demo/kyron-ticker-demo.gif)
 
-The animation uses the app's ticker renderer over a sample background. The background illustrates placement in a production frame.
+The ticker is the app's own MOV export. The stock footage behind it stands in for your camera and shows where the strip sits in a production frame.
 
 [Watch or download the MP4 preview](../assets/demo/kyron-ticker-demo.mp4) · [Download a transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov)
 
-The eight-second samples are 960 × 540 at 12 FPS for a small download. The MOV uses PNG frames with RGBA transparency. For a production export, choose your project's resolution and frame rate in Kyron Studio.
+The MOV sample is eight seconds long, 960 × 540 at 12 FPS, for a small download. It uses PNG frames with RGBA transparency. For a production export, choose your project's resolution and frame rate in Kyron Studio.
 
 ## Use the exported file in vMix
 
@@ -26,7 +26,7 @@ The eight-second samples are 960 × 540 at 12 FPS for a small download. The MOV 
 4. Enable **Loop** for continuous playback. Assign the video input to an overlay channel to place it over your camera or other background.
 5. Preview the result before taking it live. Match the export dimensions and frame rate to the production, and check transparency on the installed vMix version and decoder.
 
-vMix's [Video input documentation](https://www.vmix.com/help29/Video.html) lists supported video input types. The samples here were rendered and inspected on macOS. They have not been played in vMix in this verification. The GIF and MP4 preview show a sample background. The downloadable MOV keeps that area transparent.
+vMix's [Video input documentation](https://www.vmix.com/help29/Video.html) lists supported video input types. The samples here were rendered and inspected on macOS. They have not been played in vMix in this verification. The GIF and MP4 preview have stock footage behind the ticker. The downloadable MOV keeps that area transparent.
 
 ## Choose an export
 

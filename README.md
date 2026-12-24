@@ -1,34 +1,36 @@
 # Kyron Studio: news ticker and lower third maker for OBS and vMix
 
+![Kyron Studio editor with text controls and a LIVE ticker over a picture of a ferry in the live preview](assets/demo/kyron-studio-interface-3200.webp)
+
 **Create scrolling news tickers, crawls and transparent lower thirds as looping video files on Windows and Mac. Export WebM VP9 or MOV ProRes 4444 with an alpha channel, or MP4 H.264, from 720p to 4K. Add the video to OBS Studio as a Media Source, to vMix as a video input, or drop it into Resolume, Premiere or DaVinci Resolve.**
 
-By **[Srdjan Kotarlic](https://github.com/srdjankotarlic)**, independent developer of live-production tools.
+One payment covers Windows and Mac:
 
 1. **[GitHub Sponsors · $5 once](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — use your personal GitHub account. Your download invitation may take some time to arrive.
 2. **[itch.io · Instant download](https://srdjankotarlic.itch.io/kyron-studio?utm_source=github&utm_medium=referral&utm_campaign=kyron_studio&utm_content=readme)** — get your files as soon as payment is confirmed. No GitHub account or invitation needed.
 3. [Gumroad](https://kotagimna.gumroad.com/l/kyron-studio) — another option if neither checkout works for you.
 
-[Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
+[Website](https://srdjankotarlic.github.io/protimer/kyron-studio/) · [Srpski](https://srdjankotarlic.github.io/protimer/kyron-studio/sr/) · [Serbian documentation](docs/README.sr.md)
 
-[![Kyron Studio on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346241&theme=dark)](https://www.producthunt.com/posts/kyron-studio?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-kyron-studio)
+I'm [Srdjan Kotarlic](https://github.com/srdjankotarlic), a live event director and independent developer of live-production tools. I built Kyron Studio so a crew can prepare the tickers and lower thirds before the show, on a computer without internet.
 
 Type your text, add a logo or client artwork, and export a looping video for a live show, venue screen or edit. Choose WebM or MOV for transparency and MP4 for an opaque overlay. Rendering runs offline after installation.
 
 ## See Kyron Studio
 
-![LIVE and Sports tickers made in Kyron Studio, shown over a sample background](assets/demo/kyron-live-and-sports-tickers.gif)
+![A LIVE news ticker scrolling over footage of a ferry leaving harbour](assets/demo/kyron-ticker.webp)
 
-**[Watch the 28-second demo (MP4)](assets/demo/kyron-studio-demo-1080p.mp4)** · [Try the transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov) · [Using Kyron Studio with vMix](docs/VMIX.md)
+The label stays in place and the text comes around again without a jump.
+
+**[Watch the 30-second demo (MP4)](assets/demo/kyron-studio-demo-1080p.mp4)** · [Try the transparent MOV sample](https://raw.githubusercontent.com/srdjankotarlic/kyron-studio/main/assets/demo/kyron-transparent-sample.mov) · [Using Kyron Studio with vMix](docs/VMIX.md)
 
 [Check a ticker over your own footage in 12 seconds · English / Deutsch](docs/alpha-check/)
 
-![Kyron Studio desktop interface with text controls, live preview and ticker designs](assets/demo/kyron-studio-interface.png)
+| Sports ticker | Static lower third |
+| --- | --- |
+| ![Sports ticker exported from Kyron Studio over sailing boats in a race](assets/demo/kyron-sports-ticker.png) | ![Lower third with a speaker's name, room and time over a conference stage](assets/demo/kyron-lower-third-1600.webp) |
 
-![Sports ticker exported from Kyron Studio over a sample background](assets/demo/kyron-sports-ticker.png)
-
-![Animated LIVE ticker over a sample production background](assets/demo/kyron-ticker-demo.gif)
-
-The demos show the app's own exports over sample backgrounds. WebM and MOV exports keep the transparent area for compositing.
+The tickers in these pictures are the app's own exports, laid over stock footage. The texts are made up. WebM and MOV exports keep the transparent area for compositing. [Picture credits](assets/demo/CREDITS.md)
 
 ### Get it
 
@@ -76,6 +78,8 @@ The video engine is included. Check the downloads against `SHA256SUMS.txt`. The 
 - Save/open JSON projects on either platform. Imported fonts persist after restart.
 - Offline operation, native save dialogs, progress and export cancellation.
 
+![The same line of text in all 15 Kyron Studio ticker designs](assets/demo/kyron-designs-3080.webp)
+
 ## Make your first ticker
 
 1. Enter your text in **Text**. Line breaks become bullet separators.
@@ -83,6 +87,8 @@ The video engine is included. Check the downloads against `SHA256SUMS.txt`. The 
 3. For transparent letters only, enable **Text only — fully transparent background**.
 4. Choose **Smaller file** and **Ticker strip only** to reduce file size.
 5. Click **Save WebM**, **Save MOV** or **Save MP4** and choose a folder. The save dialog starts at your Desktop. Wait for the export to finish.
+
+![The Text, Style and Motion settings in the Kyron Studio desktop interface](assets/demo/kyron-panels-3200.webp)
 
 | Format | Transparency | Best use |
 | --- | --- | --- |
@@ -95,6 +101,8 @@ File size depends on text length, duration, dimensions, frame rate and content.
 Compression keeps the whole text cycle. A very long line at a large font size may
 exceed the 32760-pixel text texture limit; reduce the font size or shorten the text
 if prompted.
+
+![The export panel with the video format, frame size, frame rate and the MP4, MOV and WebM buttons](assets/demo/kyron-export-3200.webp)
 
 ## Client artwork and your own designs
 
@@ -169,7 +177,9 @@ Yes. Import TTF, OTF, WOFF or WOFF2 fonts and PNG, JPG, WebP or SVG logos, with 
 
 ## More tools for live production
 
-[StageDeck](https://github.com/srdjankotarlic/stagedeck) (PowerPoint and PDF cue desk for live events) · [ProTimer](https://github.com/srdjankotarlic/protimer) (stage timer) · [PPTBridge SK](https://github.com/srdjankotarlic/pptbridge-sk-obs) (PowerPoint and PDF slides in OBS) · [Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)
+[StageDeck](https://github.com/srdjankotarlic/stagedeck) (PowerPoint and PDF cue desk for live events) · [ProTimer](https://github.com/srdjankotarlic/protimer) (stage timer) · [PPTBridge SK](https://github.com/srdjankotarlic/pptbridge-sk-obs) (PowerPoint and PDF slides in OBS) · [PrompterDeck](https://github.com/srdjankotarlic/prompterdeck) (teleprompter that follows your words) · [Stream Deck Mega Pack](https://github.com/srdjankotarlic/stream-deck-mega-pack)
+
+[![Kyron Studio on Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346241&theme=dark)](https://www.producthunt.com/posts/kyron-studio?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-kyron-studio)
 
 ## Source, build and verification
 

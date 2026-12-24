@@ -1,5 +1,7 @@
 # Kyron Studio
 
+![Kyron Studio sa podešavanjima teksta i LIVE kajronom preko slike trajekta u pregledu uživo](../assets/demo/kyron-studio-interface-3200.webp)
+
 **Napravi pokretni video-kajron ili natpis sa prozirnom pozadinom na Windows i Mac računaru.**
 
 1. **[GitHub Sponsors · 5 USD jednokratno](https://github.com/sponsors/srdjankotarlic/sponsorships?tier_id=697312)** — koristi lični GitHub nalog. Pozivnica za preuzimanje može da kasni.
@@ -8,9 +10,9 @@
 
 [English](../README.md)
 
-![LIVE i sportski kajron napravljeni u Kyron Studiju, preko uzorka pozadine](../assets/demo/kyron-live-and-sports-tickers.gif)
+![LIVE i sportski kajron napravljeni u Kyron Studiju, preko snimka trajekta i regate](../assets/demo/kyron-live-and-sports-tickers.gif)
 
-[Pogledaj demo od 28 sekundi (MP4)](../assets/demo/kyron-studio-demo-1080p.mp4)
+[Pogledaj demo od 30 sekundi (MP4)](../assets/demo/kyron-studio-demo-1080p.mp4)
 
 Unesi tekst, dodaj logotip ili grafiku klijenta i izvezi video za prenos, ekran ili montažu. Za prozirnost izaberi WebM ili MOV, a za punu pozadinu MP4. Posle instalacije aplikacija radi lokalno.
 
