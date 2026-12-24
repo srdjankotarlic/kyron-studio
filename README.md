@@ -1,3 +1,5 @@
+<img src="assets/icon-512.png" width="160" height="160" alt="Kyron Studio logo">
+
 # Kyron Studio: news ticker and lower third maker for OBS and vMix
 
 ![Kyron Studio editor with text controls and a LIVE ticker over a picture of a ferry in the live preview](assets/demo/kyron-studio-interface-3200.webp)
