@@ -17,6 +17,23 @@ let win, control = null, completedPath = null, exiting = false;
 const send = value => { if (win && !win.isDestroyed()) win.webContents.send('kajron-event', value); };
 const trigger = id => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`document.getElementById(${JSON.stringify(id)}).click()`); };
 
+async function saveFolder(message) {
+  const dir = message.folder;
+  if (typeof dir === 'string' && path.isAbsolute(dir) && (await fs.stat(dir).catch(()=>null))?.isDirectory()) return dir;
+  return app.getPath('desktop');
+}
+async function finalPath(picked, ext) {
+  if (picked.canceled || !picked.filePath) return null;
+  if (path.extname(picked.filePath).toLowerCase() === '.'+ext) return picked.filePath;
+  const target = picked.filePath + '.' + ext;
+  // The native overwrite question covers only the originally selected path.
+  if (await fs.stat(target).catch(error => { if(error.code !== 'ENOENT') throw error; })) {
+    const answer = await dialog.showMessageBox(win, {type:'warning', message:L('Zameni postojeći fajl?'),
+      detail:target, buttons:['OK',L('Otkaži')], defaultId:1, cancelId:1});
+    if (answer.response !== 0) return null;
+  }
+  return target;
+}
 async function exportVideo(message) {
   if (control) return;
   const current = { cancelled: false, process: null };
@@ -26,18 +43,18 @@ async function exportVideo(message) {
     const ext = message.format;
     const picked = await dialog.showSaveDialog(win, {
       title: L('Izvezi kajron kao video'),
-      defaultPath: path.join(app.getPath('desktop'), path.basename(message.name || `kajron.${ext}`)),
+      defaultPath: path.join(await saveFolder(message), path.basename(message.name || `kajron.${ext}`)),
       filters: [{ name: `${ext.toUpperCase()} video`, extensions: [ext] }],
       properties: ['showOverwriteConfirmation', 'createDirectory']
     });
     if (picked.canceled || !picked.filePath || current.cancelled) { send({ type: 'cancelled' }); return; }
-    let target = picked.filePath;
-    if (path.extname(target).toLowerCase() !== `.${ext}`) target += `.${ext}`;
+    const target = await finalPath(picked,ext);
+    if (!target || current.cancelled) { send({type:'cancelled'}); return; }
     const result = await renderExport(path.join(__dirname, 'bin', 'ffmpeg.exe'), message, target, current,
       (value, label) => send({ type: 'progress', value, message: label }));
     if (!result) { send({ type: 'cancelled' }); return; }
     completedPath = target;
-    send(result);
+    send({...result,folder:path.dirname(target)});
   } catch (error) {
     if (current.cancelled) send({ type: 'cancelled' });
     else {
@@ -48,12 +65,13 @@ async function exportVideo(message) {
 }
 async function saveProject(message) {
   if (typeof message.contents !== 'string' || Buffer.byteLength(message.contents) > 64000000) return;
-  const result = await dialog.showSaveDialog(win, { title: L('Sačuvaj projekat'), defaultPath: path.join(app.getPath('desktop'), 'kajron-projekat.json'), filters: [{ name: L('Kyron Studio projekat'), extensions: ['json'] }] });
-  if (result.canceled || !result.filePath) return;
-  const staging = `${result.filePath}.${randomUUID()}.tmp`;
+  const result = await dialog.showSaveDialog(win, { title: L('Sačuvaj projekat'), defaultPath: path.join(await saveFolder(message), path.basename(message.name || 'Kyron.json')), properties:['showOverwriteConfirmation','createDirectory'], filters: [{ name: L('Kyron Studio projekat'), extensions: ['json'] }] });
+  const target = await finalPath(result,'json');
+  if (!target) return;
+  const staging = `${target}.${randomUUID()}.tmp`;
   try {
     await fs.writeFile(staging, message.contents, 'utf8');
-    await fs.rename(staging, result.filePath);
+    await fs.rename(staging, target);
     send({ type: 'notice', message: L('Projekat je sačuvan.') });
   } finally { await fs.rm(staging, { force: true }).catch(() => {}); }
 }
@@ -170,6 +188,11 @@ ipcMain.on('kajron-message', (event, message) => {
   Promise.resolve().then(async () => {
     switch (message.action) {
       case 'setLanguage': language = message.language === 'sr' ? 'sr' : 'en'; setupMenu(); break;
+      case 'chooseFolder': {
+        const result = await dialog.showOpenDialog(win,{title:L('Izaberi folder…'),defaultPath:await saveFolder(message),properties:['openDirectory','createDirectory']});
+        if (!result.canceled && result.filePaths[0]) send({type:'folderChosen',folder:result.filePaths[0]});
+        break;
+      }
       case 'export': await exportVideo(message); break;
       case 'cancel': if (control) { control.cancelled = true; control.process?.kill(); } break;
       case 'reveal': if (completedPath) shell.showItemInFolder(completedPath); break;

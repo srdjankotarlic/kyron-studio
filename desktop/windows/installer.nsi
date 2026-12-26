@@ -8,11 +8,11 @@ InstallDir "$LOCALAPPDATA\Programs\Kajron Atomic Studio"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 8
-BrandingText "Kyron Studio 2.0.2 · Video ticker studio"
-VIProductVersion "2.0.2.0"
+BrandingText "Kyron Studio 2.1.0 · Video ticker studio"
+VIProductVersion "2.1.0.0"
 VIAddVersionKey "ProductName" "Kyron Studio"
 VIAddVersionKey "FileDescription" "Kyron Studio installer"
-VIAddVersionKey "FileVersion" "2.0.2"
+VIAddVersionKey "FileVersion" "2.1.0"
 VIAddVersionKey "LegalCopyright" "Kyron Studio"
 !define MUI_ICON "${PAYLOAD}\resources\app\icon.ico"
 !define MUI_UNICON "${PAYLOAD}\resources\app\icon.ico"
@@ -66,7 +66,7 @@ Section "Kyron Studio"
   CreateShortcut "$DESKTOP\Kyron Studio.lnk" "$INSTDIR\Kyron Studio.exe" "" "$INSTDIR\resources\app\icon.ico"
   CreateShortcut "$SMPROGRAMS\Kyron Studio\Deinstaliraj.lnk" "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KajronAtomicStudio" "DisplayName" "Kyron Studio"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KajronAtomicStudio" "DisplayVersion" "2.0.2"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KajronAtomicStudio" "DisplayVersion" "2.1.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KajronAtomicStudio" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KajronAtomicStudio" "DisplayIcon" "$INSTDIR\resources\app\icon.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KajronAtomicStudio" "UninstallString" '"$INSTDIR\Uninstall.exe"'

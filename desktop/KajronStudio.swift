@@ -5,6 +5,7 @@ import CryptoKit
 
 final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate {
     var window: NSWindow!
+    var exportTags: [String]?
     var web: WKWebView!
     var process: Process?
     var jobFolder: URL?
@@ -99,6 +100,17 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
             language = body["language"] as? String == "sr" ? "sr" : "en"
             UserDefaults.standard.set(language, forKey: "KajronLanguage")
             setupMenu()
+        case "chooseFolder":
+            let panel = NSOpenPanel()
+            panel.canChooseFiles = false
+            panel.canChooseDirectories = true
+            panel.canCreateDirectories = true
+            panel.directoryURL = saveFolder(body)
+            panel.beginSheetModal(for: window) { response in
+                if response == .OK, let url = panel.url {
+                    self.send(["type":"folderChosen", "folder":url.path])
+                }
+            }
         case "export": beginExport(body)
         case "cancel":
             cancelRequested = true
@@ -255,6 +267,14 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
         }
     }
 
+    func saveFolder(_ body: [String: Any]) -> URL? {
+        var directory: ObjCBool = false
+        if let path = body["folder"] as? String, path.hasPrefix("/"),
+           fm.fileExists(atPath: path, isDirectory: &directory), directory.boolValue {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return fm.urls(for: .desktopDirectory, in: .userDomainMask).first
+    }
     @objc func openProject() {
         let panel = NSOpenPanel()
         panel.title = self.L("Otvori Kyron Studio projekat")
@@ -276,7 +296,10 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
         let panel = NSSavePanel()
         panel.title = self.L("Sačuvaj projekat")
         panel.allowedContentTypes = [.json]
-        panel.nameFieldStringValue = "kajron-projekat.json"
+        panel.directoryURL = saveFolder(body)
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        panel.nameFieldStringValue = body["name"] as? String ?? "Kyron.json"
         panel.beginSheetModal(for: window) { response in
             guard response == .OK, let url = panel.url else { return }
             do {
@@ -301,15 +324,27 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
         panel.message = self.L("Sačuvaj video, pa ga u OBS-u dodaj kao Media Source i uključi Loop.")
         panel.allowedContentTypes = [ext == "mp4" ? .mpeg4Movie : ext == "mov" ? .quickTimeMovie : (UTType(filenameExtension: "webm") ?? .movie)]
         panel.allowsOtherFileTypes = false
+        panel.showsTagField = true
         panel.isExtensionHidden = false
         panel.canSelectHiddenExtension = false
-        panel.directoryURL = fm.urls(for: .desktopDirectory, in: .userDomainMask).first
+        panel.directoryURL = saveFolder(body)
         panel.nameFieldStringValue = name
         panel.canCreateDirectories = true
         cancelRequested = false
         panel.beginSheetModal(for: window) { response in
             guard response == .OK, var target = panel.url else { self.send(["type": "cancelled"]); return }
-            if target.pathExtension.lowercased() != ext { target = target.appendingPathExtension(ext) }
+            if target.pathExtension.lowercased() != ext {
+                target = target.appendingPathExtension(ext)
+                if self.fm.fileExists(atPath: target.path) {
+                    let alert = NSAlert()
+                    alert.messageText = self.L("Zameni postojeći fajl?")
+                    alert.informativeText = target.path
+                    alert.addButton(withTitle: "OK")
+                    alert.addButton(withTitle: self.L("Otkaži"))
+                    guard alert.runModal() == .alertFirstButtonReturn else { self.send(["type":"cancelled"]); return }
+                }
+            }
+            self.exportTags = panel.tagNames
             do {
                 let folder = self.fm.temporaryDirectory.appendingPathComponent("kajron-\(UUID().uuidString)", isDirectory: true)
                 try self.fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -386,8 +421,11 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
             try fm.copyItem(at: output, to: partial)
             if fm.fileExists(atPath: target.path) { _ = try fm.replaceItemAt(target, withItemAt: partial) }
             else { try fm.moveItem(at: partial, to: target) }
+            if let tags = exportTags, !tags.isEmpty {
+                try? (target as NSURL).setResourceValue(tags, forKey: .tagNamesKey)
+            }
             completedURL = target
-            send(["type": "complete", "path": target.path, "name": target.lastPathComponent, "bytes": size, "format": ext])
+            send(["type": "complete", "folder": target.deletingLastPathComponent().path, "path": target.path, "name": target.lastPathComponent, "bytes": size, "format": ext])
         } catch { send(["type": "failed", "message": "Video nije sačuvan: \(error.localizedDescription)"]) }
     }
     func cleanJob() {

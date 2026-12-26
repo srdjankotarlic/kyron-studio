@@ -88,7 +88,8 @@ The video engine is included. Check the downloads against `SHA256SUMS.txt`. The 
 2. Adjust **Style** and **Motion**, or choose a preset.
 3. For transparent letters only, enable **Text only — fully transparent background**.
 4. Choose **Smaller file** and **Ticker strip only** to reduce file size.
-5. Click **Save WebM**, **Save MOV** or **Save MP4** and choose a folder. The save dialog starts at your Desktop. Wait for the export to finish.
+5. Under **Name and location**, enter a file name, optionally add a tag and choose a folder. Choose **Sequence number** for a series (e.g. Finale - LIVE - 001.mov), or append the date and time or dimensions and FPS. **Remember folder** keeps your choice on this computer.
+6. Click **Save WebM**, **Save MOV** or **Save MP4**. Check the final name and folder in Save As. Only a successful video export advances the number. **Save project** suggests the same name with a .json extension.
 
 ![The Text, Style and Motion settings in the Kyron Studio desktop interface](assets/demo/kyron-panels-3200.webp)
 

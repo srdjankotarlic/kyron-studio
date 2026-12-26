@@ -20,8 +20,9 @@ def prepare_ui(ui):
     html = html.replace('          <div class="export-options">', '<div style="padding:16px 0 6px"><label class="check-label" style="font-size:12px;color:#d9efc1"><input type="checkbox" id="text-only"> Samo slova — potpuno prozirna pozadina</label><p class="format-note">Uklanja traku, oznaku i liniju akcenta. Izvoz u WebM ili MOV sa alpha kanalom.</p></div>          <div class="export-options">')
     html = html.replace('WebM · VP8 + Alpha', 'WebM · VP9 + Alpha').replace('MOV · ProRes 4444 + Alpha', 'MOV · Alpha')
     html = html.replace('          <div class="export-bottom">', '<div class="compression-control"><label class="field-label" for="quality">KVALITET I VELIČINA FAJLA</label><select id="quality"><option value="compact">Manji fajl · preporučeno za OBS</option><option value="balanced">Uravnoteženo</option><option value="high">Najviši kvalitet · veliki fajlovi</option></select><p class="format-note">Za najmanje fajlove koristi WebM ili MP4 i „Samo traka kajrona”. Ceo tekst ostaje u videu.</p></div>          <div class="export-bottom">')
-    html = html.replace('Podesi izlaz. Preuzmi video. Ubaci u OBS.', 'Sačuvaj video-fajl na Desktop i ubaci ga u OBS.')
-    html = html.replace('          <div class="export-bottom">', '<div class="desktop-formats"><span>BRZI IZVOZ NA RAČUNAR</span><div><button class="button subtle" id="export-mp4">↓ Sačuvaj MP4</button><button class="button subtle" id="export-mov">↓ Sačuvaj MOV</button><button class="button subtle" id="export-webm">↓ Sačuvaj WebM</button></div><p>Izaberi format. Otvoriće se prozor za snimanje videa; početna lokacija je Desktop.</p></div>          <div class="export-bottom">')
+    html = html.replace('Podesi izlaz. Preuzmi video. Ubaci u OBS.', 'Izaberi ime, folder i format videa.')
+    html = html.replace('          <div class="export-bottom">', '<div class="desktop-formats"><span>BRZI IZVOZ NA RAČUNAR</span><div><button class="button subtle" id="export-mp4">↓ Sačuvaj MP4</button><button class="button subtle" id="export-mov">↓ Sačuvaj MOV</button><button class="button subtle" id="export-webm">↓ Sačuvaj WebM</button></div><p>Pre čuvanja možeš da promeniš ime i lokaciju.</p></div>          <div class="export-bottom">')
+    html = html.replace('<div class="export-options">', (ROOT / 'desktop/saving.html').read_text() + '<div class="export-options">')
     designs = json.loads((ROOT / 'desktop/designs.json').read_text())
     cards = ''.join('<button class="preset" data-preset="' + d['id'] + '" aria-pressed="false"><canvas aria-hidden="true"></canvas><span class="preset-name">' + d['name'] + '<i>✓</i></span></button>' for d in designs)
     design_toolbar = '<div class="design-actions"><button id="text-only-primary" class="button text-only-primary" aria-pressed="false">Samo tekst · bez grafike</button><label class="sr-only" for="saved-designs">Moji izgledi</label><select id="saved-designs"></select><button id="delete-design" class="button subtle">Ukloni izgled</button></div>'
@@ -40,9 +41,11 @@ def prepare_ui(ui):
     css = css.replace("Manrope,'DM Sans',sans-serif", "-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif")
     css += '\n.desktop-formats{border-top:1px solid #30382b;padding:18px 0}.desktop-formats>span{font-size:9px;letter-spacing:1px;color:#a9b99c}.desktop-formats>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.desktop-formats p{color:#93a386;font-size:10px;line-height:1.7;margin:10px 0 0}\n'
     css += '\n' + (ROOT / 'desktop/design-tools.css').read_text()
+    css += '\n' + (ROOT / 'desktop/saving.css').read_text()
     (ui / 'style.css').write_text(css)
     js = (ROOT / 'desktop/base/renderer.js').read_text().replace("import { FFmpeg } from './assets/ffmpeg-index.js';\n", '')
     js = '\n'.join(line for line in js.split('\n') if not line.startswith("$('fullscreen').addEventListener"))
+    js += '\n' + (ROOT / 'desktop/saving.js').read_text()
     js += (ROOT / 'desktop/native-export.js').read_text()
     i18n = (ROOT / 'desktop/i18n.js').read_text().replace('TRANSLATIONS_JSON', (ROOT / 'desktop/translations.json').read_text())
     js = i18n + '\n' + (ROOT / 'desktop/encoding.js').read_text() + '\n' + (ROOT / 'desktop/fonts.js').read_text() + '\nconst STUDIO_DESIGNS = ' + json.dumps(designs, ensure_ascii=False) + ';\n' + (ROOT / 'desktop/graphics.js').read_text() + '\n' + js

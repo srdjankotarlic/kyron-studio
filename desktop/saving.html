@@ -1,0 +1,20 @@
+<fieldset id="saving">
+  <legend class="field-label">IME I LOKACIJA</legend>
+  <div class="save-grid">
+    <label>Naziv fajla<input id="file-name" type="text" maxlength="100" placeholder="Kyron" spellcheck="false"></label>
+    <label>Nova oznaka<input id="file-tag" type="text" maxlength="32" placeholder="npr. LIVE" spellcheck="false"></label>
+    <label>Dodaj nazivu<select id="file-mode">
+      <option value="plain">Bez dodatka</option>
+      <option value="number">Redni broj</option>
+      <option value="date">Datum i vreme</option>
+      <option value="size">Dimenzije i FPS</option>
+    </select></label>
+    <label id="number-label" hidden>Sledeći broj<input id="file-number" type="number" min="1" max="999999" value="1"></label>
+  </div>
+  <output data-user-content id="file-preview"></output>
+  <div class="save-actions"><button type="button" class="button subtle" id="choose-folder">Izaberi folder…</button>
+    <button type="button" class="button subtle" id="desktop-folder">Desktop</button>
+    <label class="check-label"><input type="checkbox" id="remember-folder" checked> Zapamti folder</label>
+  </div>
+  <div data-user-content id="folder-path"></div>
+</fieldset>

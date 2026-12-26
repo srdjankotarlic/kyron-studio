@@ -36,6 +36,13 @@ for method,next_method in [('    @objc func openProject()', '    func saveProjec
 picker('    func beginExport(', '    func readProgress(', [('guard response == .OK, var target = panel.url else { self.send(["type": "cancelled"]); return }','guard response == .OK else { return }; var target = '+url(output)+'.appendingPathComponent(name)')])
 script=r'''
 const checks=[];
+$('file-name').value='Četvrtfinale.mov';
+$('file-tag').value='UŽIVO';
+$('file-mode').value='number';
+$('file-number').value='7';
+setFolder('''+json.dumps(str(output))+r''');
+check(proposal('json').name==='Četvrtfinale - UŽIVO - 007.json','project filename');
+
 function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let n=0;n<400;n++){if(fn())return;await delay(50);}throw new Error(label);}
@@ -63,6 +70,9 @@ $('saved-designs').value=String(savedDesigns.length-1);$('saved-designs').dispat
 await until(()=>state.font===designFont&&state.graphics.length===2,'saved design restores imported font');
 check(state.font===designFont,'saved design restores imported font after choosing another font');
 $('export').click();await until(()=>!exporting,'graphics MOV export');check(!$('export-result').hidden,'native MOV with artwork exported');
+check($('saved-path').textContent.normalize('NFC').endsWith('Četvrtfinale - UŽIVO - 007.mov'),'custom file name');
+check(proposal('mov').name.endsWith('008.mov'),'incremented after success');
+$('file-mode').value='size';saveSettings();
 $('text-only-primary').click();updateUI(true);paintPreview(0);
 check(state.textOnly&&state.graphics.length===2,'text-only retains but hides artwork');
 check(ctx.getImageData(550,40,1,1).data[3]===0,'text-only background is transparent');
@@ -76,7 +86,7 @@ check(!$('export-result').hidden,'native text-only MOV exported');
 $('text-only-primary').click();state=sanitize({...state,text:'Mac persistence ČĆŽŠĐ'});persist();updateUI(true);updateGraphicTools(true);
 return {pass:true,checks,expected,onlyExpected,graphics:state.graphics.length};
 '''
-restart="""await Promise.all([fontsReady,graphicsReady]);await ensureGraphicImages(state.graphics);return {pass:state.text==='Mac persistence ČĆŽŠĐ'&&state.graphics.length===2&&savedDesigns.some(a=>a.name==='Mac Client Design'),text:state.text,graphics:state.graphics.length,savedDesigns:savedDesigns.length};"""
+restart="""await Promise.all([fontsReady,graphicsReady]);await ensureGraphicImages(state.graphics);return {pass:proposal('mov').name.includes('640x360')&&folder.length>0&&state.text==='Mac persistence ČĆŽŠĐ'&&state.graphics.length===2&&savedDesigns.some(a=>a.name==='Mac Client Design'),text:state.text,graphics:state.graphics.length,savedDesigns:savedDesigns.length};"""
 encode=lambda value:base64.b64encode(value.encode()).decode()
 report=output/'report.json';restore=output/'restart.json'
 method='''    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

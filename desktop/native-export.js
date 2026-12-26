@@ -6,16 +6,25 @@ function progress(value, message) {
   if (message) $('export-status').textContent = message;
 }
 function finishNativeExport() {
+  $('saving').disabled = false;
+  pendingNumber = null;
   exporting = false;
   $('export').disabled = false;
   refreshExportAction();
   $('export-progress').hidden = true;
 }
 window.desktopEvent = (event) => {
+  if (event.type === 'folderChosen') { setFolder(event.folder); return; }
   if (graphicEvent(event)) return;
   if (event.type === 'fontsLoaded') { installFontChoices(event); return; }
   if (event.type === 'progress') progress(event.value, event.message);
   if (event.type === 'complete') {
+    if (pendingNumber !== null) {
+      if (pendingNumber < 999999) $('file-number').value = String(pendingNumber + 1);
+      else $('file-mode').value = 'date';
+    }
+    if (event.folder && $('remember-folder').checked) folder = event.folder;
+    saveSettings();
     finishNativeExport();
     $('export-result').hidden = false;
     $('export-result').firstElementChild.textContent = `✓ Sačuvan ${String(event.format || '').toUpperCase()} video · ${(event.bytes / 1048576).toFixed(1)} MB`;
@@ -58,6 +67,10 @@ $('export').addEventListener('click', async () => {
   state = sanitize({ ...state, format: $('format').value });
   const s = { ...state }, g = calc(s);
   if (!g.text) { toast('Prvo unesi tekst kajrona.'); $('tab-content').click(); $('text').focus(); return; }
+  const destination = checkedProposal(s.format);
+  if (!destination) return;
+  pendingNumber = $('file-mode').value === 'number' ? Number($('file-number').value) : null;
+  $('saving').disabled = true;
   exporting = true; cancelled = false;
   refreshExportAction();
   $('export').disabled = true;
@@ -74,7 +87,7 @@ $('export').addEventListener('click', async () => {
     for (const key of ['base', 'track', 'fg', 'mask']) layers[key] = await encodeBase64(rendered[key]);
     if (cancelled) { finishNativeExport(); return; }
     progress(3, 'Izaberi gde želiš da sačuvaš video…');
-    native({ action: 'export', layers, args: buildCommand(s, g), format: s.format, frames: g.frames, name: `kajron-${g.width}x${rendered.h}-${s.fps}fps.${s.format}` });
+    native({ action: 'export', layers, args: buildCommand(s, g), format: s.format, frames: g.frames, ...destination });
   } catch (error) { finishNativeExport(); toast(error.message || 'Izvoz nije uspeo.'); }
 });
 $('cancel-export').addEventListener('click', () => { cancelled = true; native({ action: 'cancel' }); });
@@ -86,7 +99,8 @@ $('save-project').addEventListener('click', async () => {
     const graphicAssets=ids.map(id=>{const a=windowGraphicAsset(id);return {id:a.id,name:a.name,data:a.data};});
     const contents=JSON.stringify({app:'Kyron Studio',version:2,settings:settingsForStorage(state),graphicAssets},null,2);
     if(new TextEncoder().encode(contents).length>64000000)throw new Error('Projekat je prevelik.');
-    native({action:'saveProject',contents});
+    const destination = checkedProposal('json');
+    if (destination) native({action:'saveProject',contents,...destination});
   }catch(error){toast(error.message);}
 });
 $('import-project').addEventListener('click', () => native({ action: 'loadProject' }));
@@ -96,6 +110,7 @@ $('fullscreen').addEventListener('click', () => native({ action: 'fullscreen' })
 document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 function refreshExportAction() {
+  showProposal();
   if (!exporting) $('export').innerHTML = `<span>↓</span> Izvezi ${state.format.toUpperCase()} video <span>↗</span>`;
   for (const ext of ['mp4', 'mov', 'webm']) $('export-' + ext).disabled = exporting || (state.textOnly && ext === 'mp4');
 }
@@ -111,5 +126,5 @@ for (const type of ['input', 'change']) $('format').addEventListener(type, () =>
 });
 document.addEventListener('input', () => { if (!exporting) refreshExportAction(); });
 $('reset').addEventListener('click', refreshExportAction);
-initDesignTools();updateUI(true); refreshExportAction(); requestAnimationFrame(tick);
+initDesignTools();updateUI(true);initSaving(); refreshExportAction(); requestAnimationFrame(tick);
 native({ action: 'loadFonts' });

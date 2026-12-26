@@ -28,7 +28,7 @@ async function finish(error) {
 }
 dialog.showSaveDialog=async(_window,options)=>{
   const target=nextSave;nextSave=null;
-  if(target&&options.title.includes('video')) assert.equal(path.dirname(options.defaultPath),app.getPath('desktop'));
+  report.lastSuggestion=options.defaultPath;
   return {canceled:!target,filePath:target};
 };
 dialog.showOpenDialog=async()=>{
@@ -223,6 +223,15 @@ app.whenReady().then(async()=>{
     await until(async()=>!(await evaluate('exporting')),'text-only artwork finished');
     await evaluate("state=sanitize({...state,graphics:[],textX:0,textY:0,textWidth:100,textHeight:100});updateUI(true)");
   });
+  await check('folder picker, extension, tag and numbering',async()=>{
+    nextOpen=[output];
+    await evaluate("$('choose-folder').click()");
+    await until(async()=>await evaluate("folder")===output,'directory chosen');
+    await evaluate("$('file-name').value='Prilog Č.MP4';$('file-mode').value='number';$('file-number').value='7';$('file-tag').value='LIVE';showProposal();$('export').click()");
+    await until(async()=>!await evaluate('exporting'),'cancel name dialog');
+    assert.equal(report.lastSuggestion,path.join(output,'Prilog Č - LIVE - 007.mov'));
+    assert.equal(await evaluate("$('file-number').value"),'7');
+  });
   const cases=[
     {format:'webm',quality:'compact',transparent:true,textOnly:false,motion:'left',scope:'frame'},
     {format:'webm',quality:'compact',transparent:false,textOnly:false,motion:'right',scope:'strip'},
@@ -238,6 +247,7 @@ app.whenReady().then(async()=>{
     await evaluate(`state=sanitize({...state,text:'Atomic ČĆŽŠĐ',fontSize:32,labelEnabled:true,label:'LIVE',gap:40,speed:350,staticDuration:5,resolution:'custom',customWidth:640,customHeight:360,fps:25,radius:12,...${JSON.stringify(settings)}});updateUI(true);$('export').click()`);
     await until(()=>fs.access(target).then(()=>true,()=>false),'native '+settings.format+' export',30000);
     await until(async()=>!(await evaluate('exporting')),'unlocked export buttons');
+    assert.equal(await evaluate("$('file-number').value"),String(8+index));
     const bytes=await fs.readFile(target);
     if(settings.format==='webm')assert.equal(bytes.subarray(0,4).toString('hex'),'1a45dfa3');
     else assert.equal(bytes.subarray(4,8).toString('ascii'),'ftyp');

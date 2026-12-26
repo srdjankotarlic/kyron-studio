@@ -305,5 +305,21 @@
   "Izgled je sačuvan.": "Design saved.",
   "Čuvanje izgleda nije uspelo.": "The design could not be saved.",
   "Slike možeš da prevlačiš direktno u pregledu.": "Drag images directly in the preview.",
-  "Dodaj font sačuvanog izgleda; privremeno je izabran Arial.": "Import the saved design’s font; Arial is selected temporarily."
+  "Dodaj font sačuvanog izgleda; privremeno je izabran Arial.": "Import the saved design’s font; Arial is selected temporarily.",
+  "IME I LOKACIJA": "NAME AND LOCATION",
+  "Naziv fajla": "File name",
+  "Nova oznaka": "New tag",
+  "npr. LIVE": "e.g. LIVE",
+  "Dodaj nazivu": "Append to name",
+  "Bez dodatka": "Nothing",
+  "Redni broj": "Sequence number",
+  "Datum i vreme": "Date and time",
+  "Dimenzije i FPS": "Dimensions and FPS",
+  "Sledeći broj": "Next number",
+  "Izaberi folder…": "Choose folder…",
+  "Zapamti folder": "Remember folder",
+  "Skrati naziv ili oznaku.": "Shorten the file name or tag.",
+  "Izaberi ime, folder i format videa.": "Choose a file name, folder and video format.",
+  "Pre čuvanja možeš da promeniš ime i lokaciju.": "You can change the name and location before saving.",
+  "Zameni postojeći fajl?": "Replace the existing file?"
 }

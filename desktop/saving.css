@@ -1,0 +1,9 @@
+#saving{border:1px solid #384335;border-radius:12px;margin:18px 0;padding:14px;min-width:0;color:#cad3c5;font-size:12px}
+#saving legend{padding:0 6px;margin:0}
+.save-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:12px}
+.save-grid input,.save-grid select{display:block;margin-top:6px;width:100%;min-width:0;border-radius:7px;padding:0 10px;height:38px;background:#111614;color:#f3f6ef;border:1px solid #475343;font-size:14px}
+.save-grid input:focus,.save-grid select:focus{outline:2px solid #c6f782}
+#file-preview,#folder-path{display:block;overflow-wrap:anywhere;user-select:text;margin-top:12px;line-height:1.5}
+#file-preview{color:#c6f782;font-size:14px;font-weight:600}
+.save-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.save-actions .button{padding:8px 12px;font-size:12px}
