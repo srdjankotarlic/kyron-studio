@@ -84,12 +84,16 @@ The video engine is included. Check the downloads against `SHA256SUMS.txt`. The 
 
 ## Make your first ticker
 
-1. Enter your text in **Text**. Line breaks become bullet separators.
+1. Enter your text in **Text**. **Copy** copies the selection or the whole ticker. **Paste** inserts text at the cursor or replaces the selection. Right-click for the edit menu. **Clear** empties only the ticker text.
 2. Adjust **Style** and **Motion**, or choose a preset.
 3. For transparent letters only, enable **Text only — fully transparent background**.
 4. Choose **Smaller file** and **Ticker strip only** to reduce file size.
 5. Under **Name and location**, enter a file name, optionally add a tag and choose a folder. Choose **Sequence number** for a series (e.g. Finale - LIVE - 001.mov), or append the date and time or dimensions and FPS. **Remember folder** keeps your choice on this computer.
-6. Click **Save WebM**, **Save MOV** or **Save MP4**. Check the final name and folder in Save As. Only a successful video export advances the number. **Save project** suggests the same name with a .json extension.
+6. Select one or more formats under **Render settings** and click **Render** (Ctrl+E or ⌘E). Choose a name and folder once. The app renders all selected files together, each with its own extension and no audio track. The sequence number advances once per completed render.
+
+**Smooth scrolling in 2.2.0** — New projects start at 60 FPS. Match the frame rate to your production. Try 120 px/s at 60 FPS or 100 px/s at 50 FPS for two pixels of movement per frame. Under **Motion**, the speed shortcuts adapt to your frame rate. Drag the preview timeline or focus it and use the arrow keys to inspect individual frames. For lighter playback, render just the ticker strip.
+
+[See the multi-format render controls](assets/demo/kyron-render-220.png)
 
 ![The Text, Style and Motion settings in the Kyron Studio desktop interface](assets/demo/kyron-panels-3200.webp)
 

@@ -1,6 +1,6 @@
 // Integration test of the shipped main process. Only native file-picker answers
 // are automated; renderer, preload, trusted IPC, font storage and encoder are real.
-const {app,BrowserWindow,dialog,Menu,shell} = require('electron');
+const {app,BrowserWindow,clipboard,dialog,Menu,shell} = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
@@ -57,6 +57,23 @@ app.whenReady().then(async()=>{
     await evaluate("window.KajronI18n.select('en')");
     await until(()=>Menu.getApplicationMenu().items[0].label==='File','English native menu');
     assert.equal(await evaluate('state.text'),text);
+  });
+  await check('copy selection or entire ticker, clear and paste using native clipboard',async()=>{
+    const before=clipboard.readText();
+    try {
+      await evaluate("const field=$('text');field.value='ABC Žив';field.dispatchEvent(new Event('input',{bubbles:true}));field.setSelectionRange(4,7);$('copy-text').click()");
+      await until(()=>clipboard.readText()==='Žив','selected text on clipboard');
+      await evaluate("$('clear-text').click()");
+      assert.equal(await evaluate("state.text===''&&$('text').value===''&&document.activeElement===$('text')"),true);
+      await evaluate("$('paste-text').click()");
+      await until(async()=>await evaluate("state.text")==='Žив','paste selection');
+      clipboard.clear();
+      await evaluate("$('text').setSelectionRange(0,0);$('copy-text').click()");
+      await until(()=>clipboard.readText()==='Žив','whole text on clipboard');
+      await evaluate("$('text').setSelectionRange(1,2);$('paste-text').click()");
+      await until(async()=>await evaluate("state.text")==='ŽŽивв','paste over selected text');
+      assert.equal(await evaluate("JSON.parse(localStorage.getItem('kajron-studio-project-v1')).text"),'ŽŽивв');
+    } finally { clipboard.writeText(before); }
   });
   await check('last keystroke survives an immediate renderer restart',async()=>{
     await evaluate("$('text').value='Instant save ČĆŽŠĐ';$('text').dispatchEvent(new Event('input',{bubbles:true}))");
@@ -299,6 +316,29 @@ app.whenReady().then(async()=>{
     await evaluate("state=sanitize({...state,text:'W'.repeat(1500),fontSize:120,motion:'left'});updateUI(true);$('export').click()");
     await until(async()=>!(await evaluate('exporting')),'oversized text failure');
     assert.equal(await evaluate("$('export').disabled"),false);
+  });
+  await check('one Save As, three silent formats, one number, sibling overwrite warning',async()=>{
+    const target=path.join(output,'Simultano Č.webm');
+    await evaluate("state=sanitize({...state,text:'Сцена',motion:'right',speed:125,gap:45,fps:50,quality:'compact',textOnly:false,format:'webm',transparent:true,fontSize:32,scope:'strip'}); updateUI(true);$('export-mov').click();$('export-mp4').click()");
+    assert.equal(await evaluate("!exporting && selectedFormats().length===3"),true);
+    const n=Number(await evaluate("$('file-number').value"));
+    nextSave=target;
+    await evaluate("$('export').click()");
+    await until(async()=>!await evaluate('exporting'),'batch completed',45000);
+    assert.equal(await evaluate("$('file-number').value"),String(n+1));
+    for (const ext of ['webm','mov','mp4']) {
+      const file=target.replace(/webm$/,ext);
+      assert.ok((await fs.stat(file)).size>1000);
+    }
+    let asked=false;
+    dialog.showMessageBox=async(_win,options)=>{asked=options.detail.includes('Simultano Č.mp4');return {response:1};};
+    nextSave=target;
+    await evaluate("$('export').click()");
+    await until(async()=>!await evaluate('exporting'),'cancel sibling overwrite');
+    assert.ok(asked);
+    assert.equal(await evaluate("$('file-number').value"),String(n+1));
+    await evaluate("$('text-only-primary').click()");
+    assert.ok(await evaluate("!$('export-mp4').checked && $('export-mp4').disabled"));
   });
   await check('minimum window size has no horizontal overflow',async()=>{
     win.setSize(960,700);await delay(100);

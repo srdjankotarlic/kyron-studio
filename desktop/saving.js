@@ -32,7 +32,9 @@ function proposal(ext) {
 }
 function showProposal() {
   $('number-label').hidden = $('file-mode').value !== 'number';
-  $('file-preview').textContent = proposal(state.format).name;
+  const proposalName = proposal(state.format).name;
+  const stem = proposalName.slice(0,proposalName.lastIndexOf('.')+1);
+  $('file-preview').textContent = selectedFormats().map(ext => stem+ext).join('\n');
   $('folder-path').textContent = folder || 'Desktop';
 }
 function checkedProposal(ext) {

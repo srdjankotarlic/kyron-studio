@@ -50,7 +50,11 @@ def verify(output, engine, wine=False):
         result = subprocess.run([*invocation,'-v','error',*args],cwd=output,capture_output=True,text=True,timeout=120)
         assert result.returncode == 0,(fmt,quality,result.stderr)
         file = output/name
-        metadata = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,pix_fmt,width,height:stream_tags=alpha_mode:format=duration,size','-of','json',str(file)],text=True))
+        metadata = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,codec_name,pix_fmt,width,height:frame=best_effort_timestamp_time:stream_tags=alpha_mode:format=duration,size','-of','json',str(file)],text=True))
+        assert [stream['codec_type'] for stream in metadata['streams']] == ['video']
+        assert len(metadata['frames']) == geometry['frames']
+        for frame, decoded in enumerate(metadata['frames']):
+            assert abs(float(decoded['best_effort_timestamp_time']) - frame / s['fps']) < .00051
         stream = metadata['streams'][0]
         assert stream['width']==640 and stream['height']==360
         assert abs(float(metadata['format']['duration'])-4)<0.01
@@ -65,7 +69,7 @@ def verify(output, engine, wine=False):
             assert sum(value>0 for value in alphas)<640*100*.3,'Opaque bar remains visible'
         elif fmt!='mp4': assert alpha_outside==0 and 185<=alpha_bar<=215,(fmt,alpha_outside,alpha_bar)
         else: assert alpha_outside==255 and alpha_bar==255
-        reports.append(dict(format=fmt,quality=quality,text_only=text_only,codec=stream['codec_name'],bytes=file.stat().st_size,alpha_outside=alpha_outside,alpha_bar=alpha_bar,pass_check=True))
+        reports.append(dict(format=fmt,quality=quality,text_only=text_only,codec=stream['codec_name'],audio_streams=0,frames=len(metadata['frames']),bytes=file.stat().st_size,alpha_outside=alpha_outside,alpha_bar=alpha_bar,pass_check=True))
     compact=next(r['bytes'] for r in reports if r['format']=='mov' and r['quality']=='compact')
     high=next(r['bytes'] for r in reports if r['format']=='mov' and r['quality']=='high')
     assert compact < high * .7, (compact,high)

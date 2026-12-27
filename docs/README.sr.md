@@ -39,7 +39,11 @@ Video-pogon je uključen. Proveri preuzete fajlove preko `SHA256SUMS.txt`. Windo
 2. Podesi **Izgled** i **Kretanje**, ili izaberi gotov stil.
 3. Za potpuno prozirnu pozadinu uključi **Samo slova — potpuno prozirna pozadina**.
 4. Za manje fajlove izaberi **Manji fajl** i **Samo traka kajrona**.
-5. Klikni **Sačuvaj WebM / MOV / MP4**, izaberi folder i sačekaj završetak. Početna lokacija je Desktop.
+5. Klikni **Podesi render**, izaberi jedan ili više formata, unesi ime i izaberi folder. Klikni **Renderuj**. Svi izabrani fajlovi nastaju istovremeno, bez audio zapisa, sa istim imenom i različitim nastavcima. Redni broj se povećava jednom po uspešnom renderu.
+
+**Tekst** — Dugme **Kopiraj** kopira označeni deo ili ceo tekst. **Nalepi** ubacuje tekst na mesto kursora ili menja označeni deo. **Obriši** prazni polje i zadržava izgled. Dostupan je i meni na desni klik.
+
+**Kretanje** — Novi projekti počinju na 60 FPS. Uskladi FPS sa prenosom. Probaj 120 px/s za 60 FPS ili 100 px/s za 50 FPS. U oba slučaja pomeranje je dva piksela po kadru. Prevuci mišem po vremenskoj liniji ili klikni na nju i koristi strelice za pregled po kadrovima. Za lakšu reprodukciju izvezi samo traku.
 
 **WebM VP9** je preporučen za male prozirne fajlove. **MOV PNG** čuva alpha kanal
 bez gubitka kvaliteta. **MOV / Najviši kvalitet** koristi ProRes 4444 i pravi velike

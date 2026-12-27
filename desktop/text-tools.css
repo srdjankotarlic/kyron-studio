@@ -1,0 +1,5 @@
+.text-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.text-tools .button{min-height:34px;padding:0 12px}
+#paste-text{color:var(--green);border-color:#536148}
+#clear-text{margin-left:auto}
+#clear-text:hover{color:#ffc6bf;background:#352524;border-color:#71433d}

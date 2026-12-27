@@ -96,6 +96,18 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
         guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.isFileURL == true,
               let body = message.body as? [String: Any], let action = body["action"] as? String else { return }
         switch action {
+        case "copyTickerText", "pasteTickerText":
+            let board = NSPasteboard.general
+            if action == "copyTickerText" {
+                guard let text = body["text"] as? String, !text.isEmpty, text.utf16.count <= 1500 else { return }
+                board.clearContents()
+                let copied = board.setString(text, forType: .string)
+                send(["type":"notice", "message": L(copied ? "Tekst je kopiran." : "Kopiranje nije uspelo.")])
+            } else if let text = board.string(forType: .string), !text.isEmpty {
+                web.callAsyncJavaScript("window.pasteTickerText(text)", arguments: ["text":String(text.prefix(1501))], in:nil, in:.page, completionHandler:nil)
+            } else {
+                send(["type":"notice", "message":L("Nema teksta za lepljenje.")])
+            }
         case "setLanguage":
             language = body["language"] as? String == "sr" ? "sr" : "en"
             UserDefaults.standard.set(language, forKey: "KajronLanguage")
@@ -318,10 +330,18 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
               ["base", "track", "fg", "mask"].allSatisfy({ layers[$0] != nil }) else {
             send(["type": "failed", "message": self.L("Podaci za izvoz nisu ispravni.")]); return
         }
+        let formats = body["formats"] as? [String] ?? [ext]
+        guard formats.first == ext, Set(formats).count == formats.count,
+              formats.allSatisfy({ ["webm","mov","mp4"].contains($0) && args.contains("kajron." + $0) }),
+              args.filter({ $0 == "-an" }).count == formats.count,
+              args.last == "kajron." + (formats.last ?? "") else {
+            send(["type":"failed","message":L("Format izlaza nije ispravan.")]); return
+        }
         totalFrames = max(1, body["frames"] as? Int ?? 1)
         let panel = NSSavePanel()
         panel.title = self.L("Izvezi kajron kao video")
-        panel.message = self.L("Sačuvaj video, pa ga u OBS-u dodaj kao Media Source i uključi Loop.")
+        panel.message = formats.count == 1 ? self.L("Sačuvaj video, pa ga u OBS-u dodaj kao Media Source i uključi Loop.") :
+            formats.joined(separator:" + ").uppercased() + " · " + L("Svi formati koriste isto ime i folder.")
         panel.allowedContentTypes = [ext == "mp4" ? .mpeg4Movie : ext == "mov" ? .quickTimeMovie : (UTType(filenameExtension: "webm") ?? .movie)]
         panel.allowsOtherFileTypes = false
         panel.showsTagField = true
@@ -344,6 +364,16 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
                     guard alert.runModal() == .alertFirstButtonReturn else { self.send(["type":"cancelled"]); return }
                 }
             }
+            let targets = [target] + formats.dropFirst().map { target.deletingPathExtension().appendingPathExtension($0) }
+            let conflicts = targets.dropFirst().filter { self.fm.fileExists(atPath:$0.path) }
+            if !conflicts.isEmpty {
+                let alert = NSAlert()
+                alert.messageText = self.L("Zameni i ove fajlove?")
+                alert.informativeText = conflicts.map { $0.path }.joined(separator:"\n")
+                alert.addButton(withTitle: self.L("Otkaži"))
+                alert.addButton(withTitle: "OK")
+                guard alert.runModal() == .alertSecondButtonReturn else { self.send(["type":"cancelled"]); return }
+            }
             self.exportTags = panel.tagNames
             do {
                 let folder = self.fm.temporaryDirectory.appendingPathComponent("kajron-\(UUID().uuidString)", isDirectory: true)
@@ -354,11 +384,12 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
                     guard let data = Data(base64Encoded: layers[key]!), data.count < 100_000_000 else { throw StudioError(self.L("Slika kajrona nije ispravna.")) }
                     try data.write(to: folder.appendingPathComponent(filename))
                 }
-                var nativeArgs = args
-                guard nativeArgs.last == "kajron.\(ext)" else { throw StudioError(self.L("Format izlaza nije ispravan.")) }
-                nativeArgs[nativeArgs.count - 1] = "output.\(ext)"
-                nativeArgs.insert(contentsOf: ["-f", ext], at: nativeArgs.count - 1)
-                nativeArgs.insert(contentsOf: ["-nostdin", "-hide_banner", "-progress", "pipe:1", "-nostats"], at: 0)
+                var nativeArgs = ["-nostdin", "-hide_banner", "-progress", "pipe:1", "-nostats"]
+                for arg in args {
+                    if let format = formats.first(where: { arg == "kajron." + $0 }) {
+                        nativeArgs.append(contentsOf:["-f",format,"output."+format])
+                    } else { nativeArgs.append(arg) }
+                }
                 let engine = Bundle.main.resourceURL!.appendingPathComponent("bin/ffmpeg")
                 let task = Process()
                 task.executableURL = engine
@@ -378,7 +409,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
                     DispatchQueue.main.async { self.readProgress(chunk) }
                 }
                 task.terminationHandler = { task in
-                    DispatchQueue.main.async { self.finishExport(status: task.terminationStatus, target: target, ext: ext) }
+                    DispatchQueue.main.async { self.finishExport(status: task.terminationStatus, targets: targets, formats: formats) }
                 }
                 self.process = task
                 try task.run()
@@ -400,7 +431,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
             }
         }
     }
-    func finishExport(status: Int32, target: URL, ext: String) {
+    func finishExport(status: Int32, targets: [URL], formats: [String]) {
         guard let folder = jobFolder else { return }
         defer { cleanJob() }
         if cancelRequested { send(["type": "cancelled"]); return }
@@ -412,21 +443,45 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
             send(["type": "failed", "message": self.L("Izvoz nije završen. Probaj manju rezoluciju ili samo traku. Detalji su u Application Support/Kajron Atomic Studio/last-export.log.")])
             return
         }
-        let output = folder.appendingPathComponent("output.\(ext)")
-        let partial = target.deletingLastPathComponent().appendingPathComponent(".kajron-\(UUID().uuidString).\(ext)")
-        defer { try? fm.removeItem(at: partial) }
+        let target = targets[0]
+        let staging = formats.map { target.deletingLastPathComponent().appendingPathComponent(".kajron-\(UUID().uuidString).\($0)") }
+        defer { for url in staging { try? fm.removeItem(at:url) } }
+        var backups = [URL:URL]()
+        var installed = [URL]()
         do {
-            let size = (try fm.attributesOfItem(atPath: output.path)[.size] as? Int) ?? 0
-            guard size > 0 else { throw StudioError(self.L("Video-fajl je prazan.")) }
-            try fm.copyItem(at: output, to: partial)
-            if fm.fileExists(atPath: target.path) { _ = try fm.replaceItemAt(target, withItemAt: partial) }
-            else { try fm.moveItem(at: partial, to: target) }
-            if let tags = exportTags, !tags.isEmpty {
-                try? (target as NSURL).setResourceValue(tags, forKey: .tagNamesKey)
+            var size = 0
+            // Copy all encoded files to their destination volume before changing any originals.
+            for (index, format) in formats.enumerated() {
+                let output = folder.appendingPathComponent("output." + format)
+                let bytes = (try fm.attributesOfItem(atPath:output.path)[.size] as? Int) ?? 0
+                guard bytes > 0 else { throw StudioError(L("Video-fajl je prazan.")) }
+                size += bytes
+                try fm.copyItem(at:output,to:staging[index])
             }
+            for (index, url) in targets.enumerated() {
+                if fm.fileExists(atPath:url.path) {
+                    guard try url.resourceValues(forKeys:[.isRegularFileKey]).isRegularFile == true else {
+                        throw StudioError(L("Format izlaza nije ispravan."))
+                    }
+                    let backup = staging[index].appendingPathExtension("bak")
+                    try fm.moveItem(at:url,to:backup)
+                    backups[url] = backup
+                }
+                try fm.moveItem(at:staging[index],to:url)
+                installed.append(url)
+                if let tags = exportTags, !tags.isEmpty {
+                    try? (url as NSURL).setResourceValue(tags, forKey:.tagNamesKey)
+                }
+            }
+            for backup in backups.values { try? fm.removeItem(at:backup) }
             completedURL = target
-            send(["type": "complete", "folder": target.deletingLastPathComponent().path, "path": target.path, "name": target.lastPathComponent, "bytes": size, "format": ext])
-        } catch { send(["type": "failed", "message": "Video nije sačuvan: \(error.localizedDescription)"]) }
+            send(["type":"complete", "folder":target.deletingLastPathComponent().path, "path":target.path,
+                  "paths":targets.map { $0.path }, "name":target.lastPathComponent, "bytes":size, "format":formats[0]])
+        } catch {
+            for url in installed { try? fm.removeItem(at:url) }
+            for (url, backup) in backups { try? fm.moveItem(at:backup,to:url) }
+            send(["type":"failed", "message":"Video nije sačuvan: \(error.localizedDescription)"])
+        }
     }
     func cleanJob() {
         progressPipe?.fileHandleForReading.readabilityHandler = nil

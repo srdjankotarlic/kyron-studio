@@ -1,9 +1,13 @@
 // Native messages are handled by the bundled macOS application; no network or server.
 const native = (message) => window.webkit.messageHandlers.desktop.postMessage(message);
 let exporting = false, cancelled = false;
+let activeFormats = [], renderStarted = 0;
+const formatNames = list => list.map(f => f === 'webm' ? 'WebM' : f.toUpperCase()).join(' + ');
 function progress(value, message) {
   $('encode-progress').value = Math.min(100, Math.max(0, value));
   if (message) $('export-status').textContent = message;
+  const seconds = Math.round((performance.now() - renderStarted)/1000);
+  $('export-detail').textContent = formatNames(activeFormats) + ' · ' + Math.round(value) + '% · ' + formatTime(seconds);
 }
 function finishNativeExport() {
   $('saving').disabled = false;
@@ -30,9 +34,15 @@ window.desktopEvent = (event) => {
     $('export-result').firstElementChild.textContent = `✓ Sačuvan ${String(event.format || '').toUpperCase()} video · ${(event.bytes / 1048576).toFixed(1)} MB`;
     $('download-again').textContent = window.kajronDesktop ? 'Prikaži u folderu ↗' : 'Prikaži u Finder-u ↗';
     $('download-again').title = event.path;
-    $('saved-path').textContent = event.path;
+    if (event.paths?.length > 1) {
+      const result = $('export-result').firstElementChild;
+      const title = document.createElement('span');
+      title.textContent = 'Sačuvani formati';
+      result.replaceChildren('✓ ',title,' · '+formatNames(activeFormats)+' · '+(event.bytes/1048576).toFixed(1)+' MB');
+    }
+    $('saved-path').textContent = (event.paths || [event.path]).join('\n');
     $('saved-path').hidden = false;
-    toast(`Video je sačuvan: ${event.name}`);
+    toast(event.paths?.length > 1 ? '✓ '+formatNames(activeFormats) : `Video je sačuvan: ${event.name}`);
   }
   if (event.type === 'cancelled') { finishNativeExport(); toast('Izvoz je otkazan.'); }
   if (event.type === 'failed') { finishNativeExport(); $('saved-path').textContent = event.message; $('saved-path').hidden = false; toast(event.message); }
@@ -49,7 +59,7 @@ window.desktopEvent = (event) => {
       await ensureGraphicImages(next.graphics);
       noteFontChoice();
       const missingFont = /^AtomicFont_/.test(parsed.settings.font || '') && !enums.font.includes(parsed.settings.font);
-      state = next; playTime = 0; updateUI(true); persist(); updateGraphicTools(true);refreshExportAction();
+      extraFormats = []; state = next; playTime = 0; updateUI(true); persist(); updateGraphicTools(true);refreshExportAction();
       toast(missingFont ? 'Projekat je učitan. Dodaj njegov TTF/OTF font na ovom računaru; privremeno je izabran Arial.' : 'Projekat je učitan.');
     }).catch(error=>toast(error.message || 'Izaberi ispravan Kyron Studio JSON projekat.'));
   }
@@ -70,11 +80,13 @@ $('export').addEventListener('click', async () => {
   const destination = checkedProposal(s.format);
   if (!destination) return;
   pendingNumber = $('file-mode').value === 'number' ? Number($('file-number').value) : null;
+  activeFormats = selectedFormats();
+  renderStarted = performance.now();
   $('saving').disabled = true;
   exporting = true; cancelled = false;
   refreshExportAction();
   $('export').disabled = true;
-  $('export').innerHTML = '<span>◌</span> Video se pravi…';
+  $('export').textContent = 'Renderovanje…';
   $('export-progress').hidden = false;
   $('export-result').hidden = true;
   $('saved-path').hidden = true;
@@ -87,7 +99,7 @@ $('export').addEventListener('click', async () => {
     for (const key of ['base', 'track', 'fg', 'mask']) layers[key] = await encodeBase64(rendered[key]);
     if (cancelled) { finishNativeExport(); return; }
     progress(3, 'Izaberi gde želiš da sačuvaš video…');
-    native({ action: 'export', layers, args: buildCommand(s, g), format: s.format, frames: g.frames, ...destination });
+    native({ action: 'export', layers, args: renderCommand(s, g, activeFormats), formats:activeFormats, format: s.format, frames: g.frames, ...destination });
   } catch (error) { finishNativeExport(); toast(error.message || 'Izvoz nije uspeo.'); }
 });
 $('cancel-export').addEventListener('click', () => { cancelled = true; native({ action: 'cancel' }); });
@@ -111,20 +123,16 @@ document.querySelector('.brand').addEventListener('click', e => { e.preventDefau
 
 function refreshExportAction() {
   showProposal();
-  if (!exporting) $('export').innerHTML = `<span>↓</span> Izvezi ${state.format.toUpperCase()} video <span>↗</span>`;
-  for (const ext of ['mp4', 'mov', 'webm']) $('export-' + ext).disabled = exporting || (state.textOnly && ext === 'mp4');
+  $('render-formats').disabled = exporting;
+  if (!exporting) {
+    const label = document.createElement('span');
+    label.textContent = 'Renderuj';
+    const count = document.createElement('small');
+    count.textContent = formatNames(selectedFormats());
+    $('export').replaceChildren('▶ ',label,count);
+  }
 }
-for (const ext of ['mp4', 'mov', 'webm']) $('export-' + ext).addEventListener('click', () => {
-  if (exporting) return;
-  state = sanitize({ ...state, format: ext, transparent: ext !== 'mp4' });
-  updateUI(true); persist(); refreshExportAction(); $('export').click();
-});
-for (const type of ['input', 'change']) $('format').addEventListener(type, () => {
-  state = sanitize({ ...state, format: $('format').value, transparent: $('format').value !== 'mp4' });
-  updateUI(); persist(); refreshExportAction();
-  if (!exporting) { $('export-result').hidden = true; $('saved-path').hidden = true; }
-});
 document.addEventListener('input', () => { if (!exporting) refreshExportAction(); });
-$('reset').addEventListener('click', refreshExportAction);
-initDesignTools();updateUI(true);initSaving(); refreshExportAction(); requestAnimationFrame(tick);
+$('reset').addEventListener('click', () => { extraFormats = []; syncFormats(); refreshExportAction(); });
+initDesignTools();updateUI(true);initSaving();initFormats(); refreshExportAction(); requestAnimationFrame(tick);
 native({ action: 'loadFonts' });

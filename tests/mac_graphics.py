@@ -18,6 +18,8 @@ logo=Image.new('RGBA',(80,80));ImageDraw.Draw(logo).rectangle((5,5,74,74),fill='
 photo=Image.new('RGB',(80,80),'#24a281');photo.save(fixtures/'photo.jpg');photo.save(fixtures/'photo.webp')
 (fixtures/'broken.png').write_text('not an image')
 s=(ROOT/'desktop/KajronStudio.swift').read_text().replace('Kajron Atomic Studio/Fonts','Kajron Graphics Native Check/Fonts').replace('Kajron Atomic Studio/Graphics','Kajron Graphics Native Check/Graphics').replace('window.title = "Kyron Studio"','window.title = "Kajron Graphics Check"')
+# Keep QA off the real system clipboard. Native IPC and AppKit pasteboard operations remain real.
+s=s.replace('let board = NSPasteboard.general', 'let board = NSPasteboard(name: NSPasteboard.Name("Kyron-QA-Graphics"))')
 # Replace only the picker responses. Native IPC, import/store/project/export bodies remain real.
 def picker(method,next_method,replace):
  global s
@@ -47,6 +49,14 @@ function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let n=0;n<400;n++){if(fn())return;await delay(50);}throw new Error(label);}
 await Promise.all([fontsReady,graphicsReady]);await fontInstallQueue;
+const ticker=$('text');
+ticker.value='ABC Žив';ticker.dispatchEvent(new Event('input',{bubbles:true}));
+ticker.setSelectionRange(4,7);$('copy-text').click();$('clear-text').click();
+check(state.text===''&&ticker.value===''&&document.activeElement===ticker,'clear and focus ticker');
+$('paste-text').click();await until(()=>state.text==='Žив','paste selected text');
+ticker.setSelectionRange(0,0);$('copy-text').click();
+ticker.setSelectionRange(1,2);$('paste-text').click();await until(()=>state.text==='ŽŽивв','copy all and replace selection');
+check(JSON.parse(localStorage.getItem('kajron-studio-project-v1')).text===state.text,'clipboard edits persist');
 native({action:'importFonts'});await until(()=>/^AtomicFont_/.test(state.font),'native custom font import');await fontInstallQueue;
 check(document.querySelectorAll('[data-preset]').length===15,'15 designs');
 for(const item of STUDIO_DESIGNS){applyDesign(item.id);check(geometry.contentWidth>0&&geometry.contentHeight>0,'render '+item.id);}
@@ -72,6 +82,16 @@ check(state.font===designFont,'saved design restores imported font after choosin
 $('export').click();await until(()=>!exporting,'graphics MOV export');check(!$('export-result').hidden,'native MOV with artwork exported');
 check($('saved-path').textContent.normalize('NFC').endsWith('Četvrtfinale - UŽIVO - 007.mov'),'custom file name');
 check(proposal('mov').name.endsWith('008.mov'),'incremented after success');
+const prior = state;
+state=sanitize({...state,text:'Рендер',fps:60,scope:'strip',motion:'left',speed:125,graphics:[],gap:44});
+updateUI(true);
+$('export-webm').click();$('export-mp4').click();
+check(!exporting && selectedFormats().length===3,'selection does not start render');
+$('export').click();
+await until(()=>!exporting,'three formats at once');
+check(!$('export-result').hidden && $('saved-path').textContent.split(String.fromCharCode(10)).length===3,'all three formats rendered');
+check(proposal('mov').name.endsWith('009.mov'),'one number per render');
+extraFormats=[];state=prior;updateUI(true);
 $('file-mode').value='size';saveSettings();
 $('text-only-primary').click();updateUI(true);paintPreview(0);
 check(state.textOnly&&state.graphics.length===2,'text-only retains but hides artwork');

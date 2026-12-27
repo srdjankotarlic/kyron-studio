@@ -1,0 +1,29 @@
+#render-formats{padding:0;margin:0;border:0;min-width:0}
+.render-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.render-choices label{display:flex;gap:10px;align-items:center;background:#141917;border:1px solid #394436;padding:12px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:700}
+.render-choices label:has(:checked){color:var(--green);border-color:#a6cc77;background:#27341d}
+.render-choices label:has(:disabled){opacity:.5;cursor:default}
+.render-choices small{display:block;margin-top:3px;font-size:11px;color:#b4c1ab;font-weight:400}
+.render-choices input[type=checkbox]{width:16px;height:16px;flex:none}
+#export-panel .format-note,#export-panel .export-heading p,#export-panel #export-detail{font-size:12px;color:#b0beaa;line-height:1.5}
+#export-panel .export-grid{grid-template-columns:1.3fr 1fr 1.2fr}
+#export-panel .export-grid .field-label,#render-formats legend{font-size:10px}
+#export-panel .export-grid select{font-size:12px}
+#export-panel .export-summary{font-size:11px;color:#bcc9b6}
+#export-panel #export{font-size:15px;min-height:48px;justify-content:center;padding:12px 22px;gap:12px}
+#export-panel .export-bottom{flex-wrap:wrap}
+#export-panel #export small{font-size:11px;font-weight:600}
+#render-jump{display:inline-flex;align-items:center;gap:6px}
+#export-panel{scroll-margin-top:86px}
+#saved-path,#file-preview{white-space:pre-line}
+#export-panel .progress-top{font-size:12px}
+#cancel-export{padding:8px;font-size:12px}
+@media(max-width:1130px){#export-panel .export-grid{grid-template-columns:1fr 1fr}#export-panel #export{width:100%}.top-actions .local-status{display:none}}
+.timeline{height:10px;position:relative;cursor:ew-resize}
+.timeline:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.timeline>div{pointer-events:none}
+.speed-steps{display:flex;gap:6px;flex-wrap:wrap}
+.speed-steps .button{min-height:32px;padding:5px 9px;font-size:11px}
+.speed-steps button[aria-pressed=true]{background:#314127;color:var(--green);border-color:var(--green)}
+@media(max-width:1250px){.topbar{gap:24px}.top-actions .local-status{display:none}.top-actions{gap:8px}.topbar nav{gap:16px}}
+@media(max-width:1050px){.topbar{padding:0 2%;gap:14px}.topbar .button{padding:0 10px}.topbar nav .nav-active{display:none}}

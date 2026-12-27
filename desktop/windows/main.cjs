@@ -1,11 +1,11 @@
 'use strict';
-const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const { randomUUID, createHash } = require('node:crypto');
 const {readGraphics,storeGraphics} = require('./graphics.cjs');
-const { validateExport, renderExport } = require('./exporter.cjs');
+const { validateExport, renderExport, outputPaths } = require('./exporter.cjs');
 
 app.setPath('userData', path.join(app.getPath('appData'), 'Kajron Atomic Studio'));
 
@@ -42,7 +42,7 @@ async function exportVideo(message) {
     validateExport(message);
     const ext = message.format;
     const picked = await dialog.showSaveDialog(win, {
-      title: L('Izvezi kajron kao video'),
+      title: L('Izvezi kajron kao video') + ' · ' + (message.formats ?? [ext]).join(' + ').toUpperCase(),
       defaultPath: path.join(await saveFolder(message), path.basename(message.name || `kajron.${ext}`)),
       filters: [{ name: `${ext.toUpperCase()} video`, extensions: [ext] }],
       properties: ['showOverwriteConfirmation', 'createDirectory']
@@ -50,6 +50,15 @@ async function exportVideo(message) {
     if (picked.canceled || !picked.filePath || current.cancelled) { send({ type: 'cancelled' }); return; }
     const target = await finalPath(picked,ext);
     if (!target || current.cancelled) { send({type:'cancelled'}); return; }
+    const conflicts = [];
+    for (const file of outputPaths(message,target).slice(1)) {
+      if (await fs.lstat(file).catch(e=>{ if(e.code !== 'ENOENT') throw e; })) conflicts.push(file);
+    }
+    if (conflicts.length) {
+      const answer = await dialog.showMessageBox(win,{type:'warning',message:L('Zameni i ove fajlove?'),
+        detail:conflicts.join('\n'),buttons:['OK',L('Otkaži')],cancelId:1,defaultId:1});
+      if (answer.response !== 0 || current.cancelled) { send({type:'cancelled'}); return; }
+    }
     const result = await renderExport(path.join(__dirname, 'bin', 'ffmpeg.exe'), message, target, current,
       (value, label) => send({ type: 'progress', value, message: label }));
     if (!result) { send({ type: 'cancelled' }); return; }
@@ -157,6 +166,19 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  win.webContents.on('context-menu', (_event, {isEditable, editFlags}) => {
+    if (!isEditable) return;
+    Menu.buildFromTemplate([
+      {role:'undo', label:L('Poništi'), enabled:editFlags.canUndo},
+      {role:'redo', label:L('Ponovi'), enabled:editFlags.canRedo},
+      {type:'separator'},
+      {role:'cut', label:L('Iseci'), enabled:editFlags.canCut},
+      {role:'copy', label:L('Kopiraj'), enabled:editFlags.canCopy},
+      {role:'paste', label:L('Nalepi'), enabled:editFlags.canPaste},
+      {type:'separator'},
+      {role:'selectAll', label:L('Izaberi sve')}
+    ]).popup({window:win});
+  });
   win.loadFile(indexPath);
   win.once('ready-to-show', () => win.show());
   win.on('close', event => {
@@ -188,6 +210,16 @@ ipcMain.on('kajron-message', (event, message) => {
   Promise.resolve().then(async () => {
     switch (message.action) {
       case 'setLanguage': language = message.language === 'sr' ? 'sr' : 'en'; setupMenu(); break;
+      case 'copyTickerText':
+        if (typeof message.text === 'string' && message.text.length > 0 && message.text.length <= 1500) {
+          clipboard.writeText(message.text);
+          send({type:'notice', message:L('Tekst je kopiran.')});
+        }
+        break;
+      case 'pasteTickerText':
+        if (clipboard.readText()) win.webContents.paste();
+        else send({type:'notice', message:L('Nema teksta za lepljenje.')});
+        break;
       case 'chooseFolder': {
         const result = await dialog.showOpenDialog(win,{title:L('Izaberi folder…'),defaultPath:await saveFolder(message),properties:['openDirectory','createDirectory']});
         if (!result.canceled && result.filePaths[0]) send({type:'folderChosen',folder:result.filePaths[0]});

@@ -100,7 +100,7 @@ def build(destination, ffmpeg):
     info = {
         'CFBundleName': 'Kyron Studio', 'CFBundleDisplayName': 'Kyron Studio',
         'CFBundleIdentifier': 'rs.kajron.studio.local', 'CFBundleExecutable': 'KajronAtomicStudio',
-        'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': '2.1.0', 'CFBundleVersion': '12',
+        'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': '2.2.0', 'CFBundleVersion': '13',
         'LSMinimumSystemVersion': minimum_version, 'NSHighResolutionCapable': True, 'CFBundleIconFile': 'AppIcon.icns',
         'NSPrincipalClass': 'NSApplication', 'NSHumanReadableCopyright': 'Kyron Studio · Local OBS media generator',
     }

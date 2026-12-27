@@ -69,8 +69,14 @@ function calc(s) {
   const labelWidth = s.labelEnabled && s.label.trim() ? Math.min(Math.ceil(measure.measureText(labelOf(s)).width + s.fontSize * (s.labelShape === 'dot' ? 2.1 : 1.4)), Math.floor(width * .42)) : 0;
   measure.font = textFont(s);
   const text = textOf(s), textWidth = measure.measureText(text).width;
-  const period = Math.max(2, Math.ceil((textWidth + s.gap) / 2) * 2);
-  const frames = s.motion === 'static' ? Math.round(s.staticDuration * s.fps) : Math.max(1, Math.ceil(period / s.speed * s.fps));
+  // Close the loop at exactly the requested whole-pixel step when possible.
+  // Padding the gap by a few pixels avoids one short step every few frames.
+  const step = s.speed / s.fps;
+  const wholeStep = Number.isInteger(step) && s.motion !== 'static';
+  const minimum = Math.max(2, Math.ceil(textWidth + s.gap));
+  const frames = s.motion === 'static' ? s.staticDuration * s.fps :
+    Math.max(1, wholeStep ? Math.ceil(minimum / step) : Math.round(minimum / step));
+  const period = wholeStep ? frames * step : minimum;
   const contentX = Math.max(labelWidth, Math.floor(width * s.textX / 100));
   const contentY = Math.floor(barHeight * s.textY / 100);
   const contentWidth = Math.max(2, Math.min(width - contentX, Math.floor(width * s.textWidth / 100)));
@@ -132,8 +138,8 @@ function makeTextTrack(s,g) {
 function paintText(c, s, g, time, strip = false) {
   if (!g.text) return;
   const y = (strip ? 0 : g.barY) + g.contentY;
-  const frame=Math.floor((time%g.duration)*s.fps),offset=frame*g.period/g.frames;
-  const x=s.motion==='static'?0:Math.floor(s.motion==='right'?(g.period-offset)%g.period:offset);
+  const frame = Math.floor((time % g.duration) * s.fps + 1e-7) % g.frames;
+  const x = s.motion === 'static' ? 0 : ((s.motion === 'right' ? g.frames - frame : frame) % g.frames) * g.period / g.frames;
   c.save();roundedPath(c,0,strip?0:g.barY,g.width,g.barHeight,s.radius);c.clip();
   c.beginPath();c.rect(g.contentX,y,g.contentWidth,g.contentHeight);c.clip();
   if(Math.ceil(g.period+g.contentWidth+32)>32760){
@@ -199,7 +205,23 @@ function applyDesign(id) {
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>applyDesign(b.dataset.preset)));
 $('play').addEventListener('click', () => { playing = !playing; updateUI(); });
 $('restart').addEventListener('click', () => { playTime = 0; paintPreview(0); });
-function tick(now) { const delta = Math.min((now - lastTime) / 1000, .1); lastTime = now; if (playing && !document.hidden) { playTime = (playTime + delta) % geometry.duration; paintPreview(playTime); } $('timecode').innerHTML = `${formatTime(playTime)} <span>/ ${formatTime(geometry.duration)}</span>`; $('timeline-progress').style.width = `${playTime / geometry.duration * 100}%`; requestAnimationFrame(tick); }
+let displayedTimecode = '';
+function tick(now) {
+  const delta = Math.max(0, Math.min((now - lastTime) / 1000, .1));
+  lastTime = now;
+  if (playing && !document.hidden) {
+    const previousFrame = Math.floor(playTime * state.fps + 1e-7);
+    playTime = (playTime + delta) % geometry.duration;
+    if (state.motion !== 'static' && Math.floor(playTime * state.fps + 1e-7) !== previousFrame) paintPreview(playTime);
+  }
+  const code = formatTime(playTime) + ' / ' + formatTime(geometry.duration);
+  if (displayedTimecode !== code) {
+    $('timecode').innerHTML = `${formatTime(playTime)} <span>/ ${formatTime(geometry.duration)}</span>`;
+    displayedTimecode = code;
+  }
+  if (!document.hidden) $('timeline-progress').style.width = `${playTime / geometry.duration * 100}%`;
+  requestAnimationFrame(tick);
+}
 for (const mode of ['transparent', 'scene']) $('bg-' + mode).addEventListener('click', () => { $('stage').classList.toggle('scene-on', mode === 'scene'); for (const item of ['transparent', 'scene']) { $('bg-' + item).classList.toggle('active', item === mode); $('bg-' + item).setAttribute('aria-pressed', String(item === mode)); } });
 $('fullscreen').addEventListener('click', async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else if ($('stage').requestFullscreen) await $('stage').requestFullscreen(); else toast('Ovaj pregledač ne podržava pregled preko celog ekrana.'); } catch { toast('Pregled preko celog ekrana nije dostupan.'); } });
 function openGuide() { if (!$('guide').open) $('guide').showModal(); }
@@ -225,10 +247,32 @@ async function renderLayers(s, g) {
 }
 function buildCommand(s, g) {
   const h = s.scope === 'strip' ? g.barHeight : g.height, y = s.scope === 'strip' ? 0 : g.barY;
-  const x = s.motion === 'static' ? '0' : s.motion === 'right' ? `mod(${g.period}-mod(n*${g.period}/${g.frames}\\,${g.period})\\,${g.period})` : `mod(n*${g.period}/${g.frames}\\,${g.period})`;
+  const moving = s.motion !== 'static';
+  const x = moving ? (s.motion === 'right' ? `mod(${g.frames}-n\\,${g.frames})*${g.period}/${g.frames}` : `n*${g.period}/${g.frames}`) : '0';
   const inputs = ['base.png', 'track.png', 'foreground.png', 'mask.png'].flatMap(name => ['-loop', '1', '-framerate', String(s.fps), '-i', name]);
   const tx=g.contentX ?? g.labelWidth, ty=y+(g.contentY||0), th=g.contentHeight||g.barHeight;
-  let filters = `[1:v]format=rgba,crop=${g.contentWidth}:${th}:${x}:0:exact=1[cropped];color=c=black@0.0:s=${g.width}x${h}:r=${s.fps},format=rgba[canvas];[canvas][cropped]overlay=${tx}:${ty}:format=auto:shortest=1[textfull];[textfull]split=2[textcolor][textalpha];[textalpha]alphaextract[originalalpha];[3:v]alphaextract[mask];[originalalpha][mask]blend=all_mode=multiply[finalalpha];[textcolor][finalalpha]alphamerge[maskedtext];[0:v]format=rgba[base];[base][maskedtext]overlay=0:0:format=auto:shortest=1[bar];[bar][2:v]overlay=0:0:format=auto:shortest=1[rounded]`;
+  const w = g.contentWidth;
+  let shift = `[1:v]format=rgba,crop=${w}:${th}:${x}:0:exact=1[cropped]`;
+  if (moving && g.period % g.frames !== 0) {
+    // crop takes whole pixels. Interpolate adjacent glyph coverage instead of
+    // alternating between repeated frames and jumps. N in blend starts at 1.
+    const distance = s.motion === 'right' ? `(${g.frames}+1-N)` : '(N-1)';
+    const mix = `mod(${distance}*${g.period},${g.frames})/${g.frames}`;
+    // Keep RGB from the closest sample, backing transparent texels with
+    // the glyph color before restoring the interpolated alpha (no black halo).
+    shift = [
+      `[1:v]format=rgba,crop=${w+1}:${th}:floor(${x}):0:exact=1,split=2[coverage][ink]`,
+      '[coverage]alphaextract,split=2[a][b]',
+      `[a]crop=${w}:${th}:0:0:exact=1[left]`,
+      `[b]crop=${w}:${th}:1:0:exact=1[right]`,
+      `[left][right]blend=all_expr='A+(B-A)*${mix}+0.5'[smooth]`,
+      `[ink]crop=${w}:${th}:round(${x})-floor(${x}):0:exact=1[nearest]`,
+      `color=c=${s.textColor || '#ffffff'}:s=${w}x${th}:r=${s.fps},format=rgba[solid]`,
+      '[solid][nearest]overlay=0:0:format=auto:shortest=1[filled]',
+      '[filled][smooth]alphamerge,format=rgba[cropped]'
+    ].join(';');
+  }
+  let filters = `${shift};color=c=black@0.0:s=${g.width}x${h}:r=${s.fps},format=rgba[canvas];[canvas][cropped]overlay=${tx}:${ty}:format=auto:shortest=1[textfull];[textfull]split=2[textcolor][textalpha];[textalpha]alphaextract[originalalpha];[3:v]alphaextract[mask];[originalalpha][mask]blend=all_mode=multiply[finalalpha];[textcolor][finalalpha]alphamerge[maskedtext];[0:v]format=rgba[base];[base][maskedtext]overlay=0:0:format=auto:shortest=1[bar];[bar][2:v]overlay=0:0:format=auto:shortest=1[rounded]`;
   // Keep full color resolution until the encoder chooses its required format.
   // Converting PNG/ProRes through 4:2:0 first destroys fine colored text edges.
   if (!s.transparent) filters += `;color=c=black:s=${g.width}x${h}:r=${s.fps},format=rgba[black];[black][rounded]overlay=0:0:format=auto:shortest=1,format=rgba[out]`;
@@ -237,5 +281,5 @@ function buildCommand(s, g) {
   if (s.format === 'webm') codec = ['-c:v', 'libvpx', '-pix_fmt', s.transparent ? 'yuva420p' : 'yuv420p', '-b:v', '4M', '-crf', '10', '-deadline', 'realtime', '-cpu-used', '5', '-lag-in-frames', '0', '-auto-alt-ref', '0'];
   else if (s.format === 'mov') codec = ['-c:v', 'prores_ks', '-profile:v', '4', '-pix_fmt', 'yuva444p10le', '-alpha_bits', s.transparent ? '16' : '0', '-vendor', 'apl0'];
   else codec = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
-  return ['-y', '-filter_complex_threads', '1', ...inputs, '-filter_complex', filters, '-map', '[out]', '-frames:v', String(g.frames), '-r', String(s.fps), ...codec, '-an', '-threads', '1', `kajron.${s.format}`];
+  return ['-y', '-filter_complex_threads', '1', ...inputs, '-filter_complex', filters, '-map', '[out]', '-frames:v', String(g.frames), '-r', String(s.fps), '-fps_mode', 'cfr', ...codec, '-an', '-threads', '1', `kajron.${s.format}`];
 }
