@@ -59,21 +59,21 @@ app.whenReady().then(async()=>{
     assert.equal(await evaluate('state.text'),text);
   });
   await check('copy selection or entire ticker, clear and paste using native clipboard',async()=>{
-    const before=clipboard.readText();
+    const before=await clipboard.readText();
     try {
       await evaluate("const field=$('text');field.value='ABC Žив';field.dispatchEvent(new Event('input',{bubbles:true}));field.setSelectionRange(4,7);$('copy-text').click()");
-      await until(()=>clipboard.readText()==='Žив','selected text on clipboard');
+      await until(async()=>await clipboard.readText()==='Žив','selected text on clipboard');
       await evaluate("$('clear-text').click()");
       assert.equal(await evaluate("state.text===''&&$('text').value===''&&document.activeElement===$('text')"),true);
       await evaluate("$('paste-text').click()");
       await until(async()=>await evaluate("state.text")==='Žив','paste selection');
-      clipboard.clear();
+      await clipboard.clear();
       await evaluate("$('text').setSelectionRange(0,0);$('copy-text').click()");
-      await until(()=>clipboard.readText()==='Žив','whole text on clipboard');
+      await until(async()=>await clipboard.readText()==='Žив','whole text on clipboard');
       await evaluate("$('text').setSelectionRange(1,2);$('paste-text').click()");
       await until(async()=>await evaluate("state.text")==='ŽŽивв','paste over selected text');
       assert.equal(await evaluate("JSON.parse(localStorage.getItem('kajron-studio-project-v1')).text"),'ŽŽивв');
-    } finally { clipboard.writeText(before); }
+    } finally { await clipboard.writeText(before); }
   });
   await check('last keystroke survives an immediate renderer restart',async()=>{
     await evaluate("$('text').value='Instant save ČĆŽŠĐ';$('text').dispatchEvent(new Event('input',{bubbles:true}))");
