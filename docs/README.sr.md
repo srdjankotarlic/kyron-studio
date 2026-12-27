@@ -43,7 +43,7 @@ Video-pogon je uključen. Proveri preuzete fajlove preko `SHA256SUMS.txt`. Windo
 
 **Tekst** — Dugme **Kopiraj** kopira označeni deo ili ceo tekst. **Nalepi** ubacuje tekst na mesto kursora ili menja označeni deo. **Obriši** prazni polje i zadržava izgled. Dostupan je i meni na desni klik.
 
-**Kretanje** — Novi projekti počinju na 60 FPS. Uskladi FPS sa prenosom. Probaj 120 px/s za 60 FPS ili 100 px/s za 50 FPS. U oba slučaja pomeranje je dva piksela po kadru. Prevuci mišem po vremenskoj liniji ili klikni na nju i koristi strelice za pregled po kadrovima. Za lakšu reprodukciju izvezi samo traku.
+**Kretanje** — Novi projekti počinju na 60 FPS. Uskladi FPS sa prenosom. Za pomak od jednog piksela po kadru probaj 100 px/s na 100 FPS ili 120 px/s na 120 FPS. Prikaz zavisi od osvežavanja ekrana i brzine dekodiranja. Probaj 120 px/s za 60 FPS ili 100 px/s za 50 FPS. U oba slučaja pomeranje je dva piksela po kadru. Prevuci mišem po vremenskoj liniji ili klikni na nju i koristi strelice za pregled po kadrovima. Za lakšu reprodukciju izvezi samo traku.
 
 **WebM VP9** je preporučen za male prozirne fajlove. **MOV PNG** čuva alpha kanal
 bez gubitka kvaliteta. **MOV / Najviši kvalitet** koristi ProRes 4444 i pravi velike
@@ -51,7 +51,7 @@ fajlove. **MP4 H.264** ima punu pozadinu i nije dostupan u režimu „Samo slova
 
 Možeš da menjaš veličinu i boju slova, podebljanje, velika slova, boju i neprozirnost
 trake, oznaku na početku, visinu kajrona, zaobljenje uglova, položaj, odmak, smer i
-brzinu kretanja. Izvoz podržava 25/30/50/60 FPS, standardne rezolucije do 4K i
+brzinu kretanja. Izvoz podržava 25/30/50/60/100/120 FPS, standardne rezolucije do 4K i
 prilagođene dimenzije, kao traku ili ceo kadar.
 
 Veličina fajla zavisi od trajanja, rezolucije i broja frejmova. Kompresija ne seče

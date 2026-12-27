@@ -87,7 +87,7 @@ layers and encodes the supported formats; it is not a general-purpose decoder.
 The Windows smoke test can run against a disposable copy of the portable package. Copy `tests/windows-smoke.cjs` into `resources/app/smoke.cjs`, change that copy's `package.json` main to `smoke.cjs`, and launch its executable with `KAJRON_SMOKE_REPORT` pointing to a JSON report path. It loads the bundled renderer, switches languages, imports a system font and performs real exports with the Windows encoder. It uses sample text and a temporary user-data folder. Do not modify an installed user copy for this test.
 
 
-The native Windows suite also checks the 15 designs, native image import, SVG
+For the native Windows suite, place `tests/editor-controls.js` next to the copied `windows-native.cjs` entry point as in the verification workflow. The suite also checks the 15 designs, native image import, SVG
 rasterization, a portable project restored into an empty image library, user
 design persistence, text-only mode with retained hidden artwork, and PNG frames
 in exported MOVs compared with the actual preview. Only picker answers are
@@ -104,3 +104,15 @@ Open its generated QA app, wait for `report.json`, quit it, then reopen it for
 Picker answers point at generated fixtures. Check the report's `pass` field and
 compare the exported PNG frames with its embedded expected preview images.
 Never distribute the QA app or its test profile.
+
+Run the following on a machine with FFmpeg (including libvpx-vp9), ffprobe, Node and Pillow.
+Pass the directories holding the completed native reports and their video files.
+
+```sh
+python3 tests/check_rates.py qa/mac-graphics qa/windows/atomic-native
+python3 tests/motion_verify.py --engine 'outputs/macos/Kyron Studio.app/Contents/Resources/bin/ffmpeg' --output qa/motion
+```
+
+The first test decodes all three outputs from each simultaneous render at 25, 30, 50, 60, 100 and 120 FPS.
+It checks video-only streams, timestamps, frame counts, duration and duplicate frames.
+The second measures a moving marker, including the transition across the loop, in both directions and both MOV codecs.

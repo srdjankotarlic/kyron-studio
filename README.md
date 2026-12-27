@@ -76,7 +76,7 @@ The video engine is included. Check the downloads against `SHA256SUMS.txt`. The 
 - Import **TTF, OTF, WOFF and WOFF2** fonts into the app's private font library.
 - WebM VP9, MOV PNG or ProRes 4444, and MP4 H.264 output.
 - Smaller file, balanced and highest quality settings; strip-only or full-frame export.
-- 720p, 1080p, 1440p, 4K or custom dimensions; 25/30/50/60 FPS.
+- 720p, 1080p, 1440p, 4K or custom dimensions; 25/30/50/60/100/120 FPS.
 - Save/open JSON projects on either platform. Imported fonts persist after restart.
 - Offline operation, native save dialogs, progress and export cancellation.
 
@@ -91,7 +91,7 @@ The video engine is included. Check the downloads against `SHA256SUMS.txt`. The 
 5. Under **Name and location**, enter a file name, optionally add a tag and choose a folder. Choose **Sequence number** for a series (e.g. Finale - LIVE - 001.mov), or append the date and time or dimensions and FPS. **Remember folder** keeps your choice on this computer.
 6. Select one or more formats under **Render settings** and click **Render** (Ctrl+E or ⌘E). Choose a name and folder once. The app renders all selected files together, each with its own extension and no audio track. The sequence number advances once per completed render.
 
-**Smooth scrolling in 2.2.0** — New projects start at 60 FPS. Match the frame rate to your production. Try 120 px/s at 60 FPS or 100 px/s at 50 FPS for two pixels of movement per frame. Under **Motion**, the speed shortcuts adapt to your frame rate. Drag the preview timeline or focus it and use the arrow keys to inspect individual frames. For lighter playback, render just the ticker strip.
+**Smooth scrolling in 2.2.0** — New projects start at 60 FPS. Match the frame rate to your production. Try 120 px/s at 60 FPS or 100 px/s at 50 FPS for two pixels of movement per frame. Under **Motion**, the speed shortcuts adapt to your frame rate. Drag the preview timeline or focus it and use the arrow keys to inspect individual frames. For lighter playback, render just the ticker strip. For 100 or 120 FPS, try 100 or 120 px/s respectively for a one-pixel step. Playback depends on your display refresh rate and decoder.
 
 [See the multi-format render controls](assets/demo/kyron-render-220.png)
 

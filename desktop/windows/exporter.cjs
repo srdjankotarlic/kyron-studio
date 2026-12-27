@@ -25,6 +25,14 @@ function outputPaths(message, target) {
   return (message.formats ?? [message.format]).map((ext,i)=>i ? stem+'.'+ext : target);
 }
 
+async function installExclusive(source, target) {
+  try { await fs.link(source,target); }
+  catch (error) {
+    if (error.code === 'EEXIST') throw error;
+    await fs.copyFile(source,target,fs.constants.COPYFILE_EXCL);
+  }
+}
+
 // Stage every output before replacing any existing files. Roll back a partial commit.
 async function deliver(files, control) {
   let bytes = 0;
@@ -39,17 +47,20 @@ async function deliver(files, control) {
     for (const file of files) {
       const old = await fs.lstat(file.target).catch(e=>{if(e.code!=='ENOENT') throw e;});
       if (old) {
+        if (!control.approved?.has(file.target)) throw new Error((control.conflictMessage || 'File already exists.')+' '+path.basename(file.target));
         if (!old.isFile()) throw new Error('Invalid file destination: '+file.target);
         await fs.rename(file.target,file.backup);
         file.moved = true;
       }
-      await fs.rename(file.staging,file.target);
+      // An ordinary Windows rename can clobber a file created after lstat.
+      // Install without replacement even on USB volumes without hard links.
+      await installExclusive(file.staging,file.target);
       file.installed = true;
     }
   } catch (error) {
     for (const file of [...files].reverse()) {
       if (file.installed) await fs.unlink(file.target).catch(()=>{});
-      if (file.moved) await fs.rename(file.backup,file.target).catch(()=>{});
+      if (file.moved) await installExclusive(file.backup,file.target).then(()=>fs.unlink(file.backup)).catch(()=>{});
     }
     throw error;
   }

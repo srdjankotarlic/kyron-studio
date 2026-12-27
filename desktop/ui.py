@@ -24,7 +24,7 @@ def prepare_ui(ui):
     html = html.replace('Podesi izlaz. Preuzmi video. Ubaci u OBS.', 'Izaberi ime, folder i format videa.')
     html = html.replace('<div class="export-options">', (ROOT / 'desktop/saving.html').read_text() + '<div class="export-options">')
     html = html.replace('<div class="export-grid"><div>', (ROOT / 'desktop/render.html').read_text() + '<div class="export-grid"><div hidden>')
-    html = html.replace('<div id="custom-size"', '<p class="format-note">Za glatko kretanje izaberi 50 ili 60 FPS i uskladi sa prenosom.</p><div id="custom-size"')
+    html = html.replace('<div id="custom-size"', '<p class="format-note">Uskladi FPS sa prenosom. Za prikaz svih 100 ili 120 FPS potreban je ekran sa odgovarajućim osvežavanjem.</p><div id="custom-size"')
     html = html.replace('LOOP READY', 'BEZ ZVUKA').replace('Spreman za emitovanje.', 'Render')
     html = html.replace('<button class="button subtle" id="save-project">', '<button type="button" class="button primary" id="render-jump">Podesi render ↓</button><button class="button subtle" id="save-project">')
     html = html.replace('<div class="timeline">', '<div class="timeline" role="slider" tabindex="0" aria-label="Pregled po kadrovima" aria-valuemin="0">')

@@ -365,7 +365,9 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
                 }
             }
             let targets = [target] + formats.dropFirst().map { target.deletingPathExtension().appendingPathExtension($0) }
-            let conflicts = targets.dropFirst().filter { self.fm.fileExists(atPath:$0.path) }
+            // Only these paths were presented for overwrite approval.
+            let approved = Set(targets.filter { self.fm.fileExists(atPath:$0.path) })
+            let conflicts = targets.dropFirst().filter { approved.contains($0) }
             if !conflicts.isEmpty {
                 let alert = NSAlert()
                 alert.messageText = self.L("Zameni i ove fajlove?")
@@ -409,7 +411,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
                     DispatchQueue.main.async { self.readProgress(chunk) }
                 }
                 task.terminationHandler = { task in
-                    DispatchQueue.main.async { self.finishExport(status: task.terminationStatus, targets: targets, formats: formats) }
+                    DispatchQueue.main.async { self.finishExport(status: task.terminationStatus, targets: targets, formats: formats, approved: approved) }
                 }
                 self.process = task
                 try task.run()
@@ -431,7 +433,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
             }
         }
     }
-    func finishExport(status: Int32, targets: [URL], formats: [String]) {
+    func finishExport(status: Int32, targets: [URL], formats: [String], approved: Set<URL>) {
         guard let folder = jobFolder else { return }
         defer { cleanJob() }
         if cancelRequested { send(["type": "cancelled"]); return }
@@ -460,6 +462,10 @@ final class Studio: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKN
             }
             for (index, url) in targets.enumerated() {
                 if fm.fileExists(atPath:url.path) {
+                    guard approved.contains(url) else {
+                        let message = language == "en" ? "A file appeared during rendering. Choose a different name." : "Fajl se pojavio tokom renderovanja. Izaberi drugo ime."
+                        throw StudioError(message + " " + url.lastPathComponent)
+                    }
                     guard try url.resourceValues(forKeys:[.isRegularFileKey]).isRegularFile == true else {
                         throw StudioError(L("Format izlaza nije ispravan."))
                     }

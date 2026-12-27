@@ -6,7 +6,7 @@ const defaults = {
   barHeight: 100, textColor: '#ffffff', barColor: '#182020', accentColor: '#cbf77d', labelColor: '#121416',
   opacity: 100, radius: 0, accentLine: true, position: 'bottom', margin: 48, motion: 'left', speed: 120, gap: 120,
   staticDuration: 5, resolution: '1920x1080', customWidth: 1920, customHeight: 1080,
-  fps: 30, scope: 'strip', format: 'webm', transparent: true, preset: 'studio'
+  fps: 30, scope: 'strip', format: 'webm', extraFormats: [], transparent: true, preset: 'studio'
 };
 const bindings = {
   text: 'text', labelEnabled: 'label-enabled', label: 'label', font: 'font', fontSize: 'font-size', labelUppercase: 'label-uppercase', labelShape: 'label-shape', barStyle: 'bar-style', textX: 'text-x', textY: 'text-y', textWidth: 'text-width', textHeight: 'text-height',
@@ -16,14 +16,15 @@ const bindings = {
   resolution: 'resolution', customWidth: 'custom-width', customHeight: 'custom-height', fps: 'fps',
   scope: 'scope', format: 'format', transparent: 'transparent'
 };
-const limits = { textX: [0,90], textY: [0,80], textWidth: [10,100], textHeight: [20,100], fontSize: [16, 120], barHeight: [48, 320], opacity: [0, 100], radius: [0, 48], margin: [0, 200], speed: [30, 350], gap: [40, 500], customWidth: [320, 3840], customHeight: [320, 2160] };
-const enums = { labelShape: ['rectangle','pill','flag','dot','outline'], barStyle: ['solid','gradient','outline','double','diagonal'], font: ['Arial', 'Verdana', 'Georgia', 'Courier New'], position: ['bottom', 'center', 'top'], motion: ['left', 'right', 'static'], resolution: ['1920x1080', '1280x720', '2560x1440', '3840x2160', 'custom'], fps: [25, 30, 50, 60], scope: ['strip', 'frame'], format: ['webm', 'mov', 'mp4'], staticDuration: [5, 10, 15, 30], preset: [...STUDIO_DESIGNS.map(a=>a.id), 'custom'] };
+const limits = { textX: [0,90], textY: [0,80], textWidth: [10,100], textHeight: [20,100], fontSize: [16, 120], barHeight: [48, 320], opacity: [0, 100], radius: [0, 48], margin: [0, 200], speed: [30, 480], gap: [40, 500], customWidth: [320, 3840], customHeight: [320, 2160] };
+const enums = { labelShape: ['rectangle','pill','flag','dot','outline'], barStyle: ['solid','gradient','outline','double','diagonal'], font: ['Arial', 'Verdana', 'Georgia', 'Courier New'], position: ['bottom', 'center', 'top'], motion: ['left', 'right', 'static'], resolution: ['1920x1080', '1280x720', '2560x1440', '3840x2160', 'custom'], fps: [25, 30, 50, 60, 100, 120], scope: ['strip', 'frame'], format: ['webm', 'mov', 'mp4'], staticDuration: [5, 10, 15, 30], preset: [...STUDIO_DESIGNS.map(a=>a.id), 'custom'] };
 function sanitize(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Neispravan projekat.');
   const clean = { ...defaults };
   for (const [key, fallback] of Object.entries(defaults)) {
     const value = input[key];
     if (value === undefined) continue;
+    if (key === 'extraFormats') { clean.extraFormats = Array.isArray(value) ? enums.format.filter(ext=>value.includes(ext)) : []; continue; }
     if (key === 'graphics') { clean.graphics = sanitizeGraphicLayers(value); continue; }
     if (enums[key]) { if (enums[key].includes(value)) clean[key] = value; }
     else if (limits[key]) { const n = Number(value); if (Number.isFinite(n)) clean[key] = Math.round(Math.min(limits[key][1], Math.max(limits[key][0], n))); }
@@ -35,6 +36,7 @@ function sanitize(input) {
   clean.customWidth += clean.customWidth % 2;
   clean.customHeight += clean.customHeight % 2;
   if (clean.format === 'mp4') clean.transparent = false;
+  clean.extraFormats = clean.extraFormats.filter(ext => ext !== clean.format && !(clean.textOnly && ext === 'mp4'));
   return clean;
 }
 let state;

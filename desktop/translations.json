@@ -331,7 +331,7 @@
   "Nema teksta za lepljenje.": "No text to paste.",
   "Tekst je predugačak. Ograničenje je 1500 znakova.": "Text is too long. The limit is 1,500 characters.",
   "BEZ ZVUKA": "NO AUDIO",
-  "Za glatko kretanje izaberi 50 ili 60 FPS i uskladi sa prenosom.": "For smoother scrolling, use 50 or 60 FPS and match your broadcast frame rate.",
+  "Uskladi FPS sa prenosom. Za prikaz svih 100 ili 120 FPS potreban je ekran sa odgovarajućim osvežavanjem.": "Match your production frame rate. To see every frame at 100 or 120 FPS, use a display with a matching refresh rate.",
   "IZABERI JEDAN ILI VIŠE FORMATA": "CHOOSE ONE OR MORE FORMATS",
   "MP4 ima punu pozadinu. Za prozirnost koristi MOV ili WebM.": "MP4 has an opaque background. Use MOV or WebM for transparency.",
   "Ostavi bar jedan format.": "Keep at least one format selected.",

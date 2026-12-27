@@ -45,6 +45,7 @@ jobs:
         run: |
           $payload = (Get-ChildItem package/unpacked -Directory).FullName
           $appDir = Join-Path $payload 'resources/app'
+          Copy-Item tests/editor-controls.js (Join-Path $appDir 'editor-controls.js')
           Copy-Item tests/windows-native.cjs (Join-Path $appDir 'native-check.cjs')
           $pkgPath = Join-Path $appDir 'package.json'
           $pkg = Get-Content $pkgPath -Raw | ConvertFrom-Json

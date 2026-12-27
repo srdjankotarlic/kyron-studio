@@ -20,12 +20,10 @@ function renderCommand(s, g, formats) {
   return args;
 }
 
-let extraFormats = [];
 function selectedFormats() {
-  return [state.format,...extraFormats.filter(f => f !== state.format && !(state.textOnly && f === 'mp4'))];
+  return [state.format,...state.extraFormats.filter(f => f !== state.format && !(state.textOnly && f === 'mp4'))];
 }
 function syncFormats() {
-  if (state.textOnly) extraFormats = extraFormats.filter(ext=>ext!=='mp4');
   for (const button of document.querySelectorAll('[data-step-px]')) {
     const speed = Number(button.dataset.stepPx)*state.fps;
     button.disabled = state.motion === 'static' || speed < 30;
@@ -56,8 +54,7 @@ function initFormats() {
     const selected = enums.format.filter(f => $('export-'+f).checked);
     if (!selected.length) { syncFormats(); toast('Ostavi bar jedan format.'); return; }
     const format = selected[0];
-    extraFormats = selected.slice(1);
-    state = sanitize({...state,format,transparent:state.format==='mp4' ? format!=='mp4' : state.transparent});
+    state = sanitize({...state,format,extraFormats:selected.slice(1),transparent:state.format==='mp4' ? format!=='mp4' : state.transparent});
     updateUI(true); persist(); refreshExportAction();
   });
   $('render-jump').onclick = () => {

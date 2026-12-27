@@ -59,7 +59,7 @@ window.desktopEvent = (event) => {
       await ensureGraphicImages(next.graphics);
       noteFontChoice();
       const missingFont = /^AtomicFont_/.test(parsed.settings.font || '') && !enums.font.includes(parsed.settings.font);
-      extraFormats = []; state = next; playTime = 0; updateUI(true); persist(); updateGraphicTools(true);refreshExportAction();
+      state = next; playTime = 0; updateUI(true); persist(); updateGraphicTools(true);refreshExportAction();
       toast(missingFont ? 'Projekat je učitan. Dodaj njegov TTF/OTF font na ovom računaru; privremeno je izabran Arial.' : 'Projekat je učitan.');
     }).catch(error=>toast(error.message || 'Izaberi ispravan Kyron Studio JSON projekat.'));
   }
@@ -133,6 +133,6 @@ function refreshExportAction() {
   }
 }
 document.addEventListener('input', () => { if (!exporting) refreshExportAction(); });
-$('reset').addEventListener('click', () => { extraFormats = []; syncFormats(); refreshExportAction(); });
+$('reset').addEventListener('click', refreshExportAction);
 initDesignTools();updateUI(true);initSaving();initFormats(); refreshExportAction(); requestAnimationFrame(tick);
 native({ action: 'loadFonts' });

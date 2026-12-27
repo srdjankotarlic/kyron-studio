@@ -50,10 +50,13 @@ async function exportVideo(message) {
     if (picked.canceled || !picked.filePath || current.cancelled) { send({ type: 'cancelled' }); return; }
     const target = await finalPath(picked,ext);
     if (!target || current.cancelled) { send({type:'cancelled'}); return; }
-    const conflicts = [];
-    for (const file of outputPaths(message,target).slice(1)) {
-      if (await fs.lstat(file).catch(e=>{ if(e.code !== 'ENOENT') throw e; })) conflicts.push(file);
+    // Capture before the secondary confirmation so a newly arrived file is never approved.
+    current.approved = new Set();
+    current.conflictMessage = language === 'en' ? 'A file appeared during rendering. Choose a different name.' : 'Fajl se pojavio tokom renderovanja. Izaberi drugo ime.';
+    for (const file of outputPaths(message,target)) {
+      if (await fs.lstat(file).catch(e=>{ if(e.code !== 'ENOENT') throw e; })) current.approved.add(file);
     }
+    const conflicts = [...current.approved].filter(file=>file !== target);
     if (conflicts.length) {
       const answer = await dialog.showMessageBox(win,{type:'warning',message:L('Zameni i ove fajlove?'),
         detail:conflicts.join('\n'),buttons:['OK',L('Otkaži')],cancelId:1,defaultId:1});
@@ -212,12 +215,14 @@ ipcMain.on('kajron-message', (event, message) => {
       case 'setLanguage': language = message.language === 'sr' ? 'sr' : 'en'; setupMenu(); break;
       case 'copyTickerText':
         if (typeof message.text === 'string' && message.text.length > 0 && message.text.length <= 1500) {
-          clipboard.writeText(message.text);
+          await clipboard.writeText(message.text);
           send({type:'notice', message:L('Tekst je kopiran.')});
         }
         break;
       case 'pasteTickerText':
-        if (clipboard.readText()) win.webContents.paste();
+        if (await clipboard.readText()) {
+          if (!event.sender.isDestroyed() && event.sender === win?.webContents) event.sender.paste();
+        }
         else send({type:'notice', message:L('Nema teksta za lepljenje.')});
         break;
       case 'chooseFolder': {

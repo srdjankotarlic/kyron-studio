@@ -47,7 +47,7 @@ check(proposal('json').name==='Četvrtfinale - UŽIVO - 007.json','project filen
 
 function check(ok,label){if(!ok)throw new Error(label);checks.push(label);}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-async function until(fn,label){for(let n=0;n<400;n++){if(fn())return;await delay(50);}throw new Error(label);}
+async function until(fn,label){for(let n=0;n<1800;n++){if(fn())return;await delay(50);}throw new Error(label);}
 await Promise.all([fontsReady,graphicsReady]);await fontInstallQueue;
 const ticker=$('text');
 ticker.value='ABC Žив';ticker.dispatchEvent(new Event('input',{bubbles:true}));
@@ -60,7 +60,7 @@ check(JSON.parse(localStorage.getItem('kajron-studio-project-v1')).text===state.
 native({action:'importFonts'});await until(()=>/^AtomicFont_/.test(state.font),'native custom font import');await fontInstallQueue;
 check(document.querySelectorAll('[data-preset]').length===15,'15 designs');
 for(const item of STUDIO_DESIGNS){applyDesign(item.id);check(geometry.contentWidth>0&&geometry.contentHeight>0,'render '+item.id);}
-state=sanitize({...state,text:'Mac client ČĆŽŠĐ',bold:true,resolution:'custom',customWidth:640,customHeight:360,barHeight:100,margin:0,position:'bottom',fontSize:32,motion:'static',format:'mov',quality:'compact',transparent:true,staticDuration:5,graphics:[]});updateUI(true);
+state=sanitize({...state,text:'Mac client ČĆŽŠĐ',fps:25,extraFormats:[],bold:true,resolution:'custom',customWidth:640,customHeight:360,barHeight:100,margin:0,position:'bottom',fontSize:32,motion:'static',format:'mov',quality:'compact',transparent:true,staticDuration:5,graphics:[]});updateUI(true);
 native({action:'importGraphics',kind:'background'});
 await until(()=>state.graphics.length===4,'PNG/JPG/WebP/SVG import');await graphicsQueue;
 check(state.graphics.length===4,'all four image formats imported; broken PNG skipped');
@@ -91,7 +91,23 @@ $('export').click();
 await until(()=>!exporting,'three formats at once');
 check(!$('export-result').hidden && $('saved-path').textContent.split(String.fromCharCode(10)).length===3,'all three formats rendered');
 check(proposal('mov').name.endsWith('009.mov'),'one number per render');
-extraFormats=[];state=prior;updateUI(true);
+const rates={};
+for(const rate of [25,30,50,60,100,120]) {
+  $('fps').value=String(rate);$('fps').dispatchEvent(new Event('input',{bubbles:true}));
+  check(state.fps===rate && JSON.parse(localStorage.getItem('kajron-studio-project-v1')).fps===rate,'FPS persists '+rate);
+  for(const button of document.querySelectorAll('[data-step-px]')){
+    if(button.disabled)continue;
+    button.click();
+    check(state.speed===Number(button.dataset.stepPx)*rate,'speed '+state.speed+' at '+rate);
+  }
+  document.querySelector('[data-step-px="2"]').click();
+  rates[rate]=geometry.frames;
+  $('file-name').value='fps-'+rate;$('file-mode').value='plain';$('file-tag').value='';showProposal();
+  $('export').click();
+  await until(()=>!exporting,'three formats at '+rate);
+  check(!$('export-result').hidden && $('saved-path').textContent.split(String.fromCharCode(10)).length===3,'three formats at '+rate);
+}
+state=prior;updateUI(true);
 $('file-mode').value='size';saveSettings();
 $('text-only-primary').click();updateUI(true);paintPreview(0);
 check(state.textOnly&&state.graphics.length===2,'text-only retains but hides artwork');
@@ -103,10 +119,11 @@ for(const key of ['base','track','fg','mask'])layers[key]=await encodeBase64(lay
 exporting=true;native({action:'export',layers,args:buildCommand(ss,gg),format:'mov',frames:gg.frames,name:'text-only.mov'});
 await until(()=>!exporting,'text-only MOV export');
 check(!$('export-result').hidden,'native text-only MOV exported');
-$('text-only-primary').click();state=sanitize({...state,text:'Mac persistence ČĆŽŠĐ'});persist();updateUI(true);updateGraphicTools(true);
-return {pass:true,checks,expected,onlyExpected,graphics:state.graphics.length};
+$('text-only-primary').click();state=sanitize({...state,text:'Mac persistence ČĆŽŠĐ',fps:120,extraFormats:['webm','mp4']});persist();updateUI(true);updateGraphicTools(true);
+return {pass:true,checks,rates,expected,onlyExpected,graphics:state.graphics.length};
 '''
-restart="""await Promise.all([fontsReady,graphicsReady]);await ensureGraphicImages(state.graphics);return {pass:proposal('mov').name.includes('640x360')&&folder.length>0&&state.text==='Mac persistence ČĆŽŠĐ'&&state.graphics.length===2&&savedDesigns.some(a=>a.name==='Mac Client Design'),text:state.text,graphics:state.graphics.length,savedDesigns:savedDesigns.length};"""
+restart="""await Promise.all([fontsReady,graphicsReady]);await ensureGraphicImages(state.graphics);return {pass:state.fps===120&&selectedFormats().length===3&&proposal('mov').name.includes('640x360')&&folder.length>0&&state.text==='Mac persistence ČĆŽŠĐ'&&state.graphics.length===2&&savedDesigns.some(a=>a.name==='Mac Client Design'),text:state.text,graphics:state.graphics.length,savedDesigns:savedDesigns.length};"""
+script=script.replace("const prior = state;", "check("+(ROOT/'tests/editor-controls.js').read_text().strip()+",'editor controls');const prior = state;")
 encode=lambda value:base64.b64encode(value.encode()).decode()
 report=output/'report.json';restore=output/'restart.json'
 method='''    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

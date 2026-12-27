@@ -68,6 +68,9 @@ app.whenReady().then(async()=>{
       await evaluate("$('paste-text').click()");
       await until(async()=>await evaluate("state.text")==='Žив','paste selection');
       await clipboard.clear();
+      await evaluate("$('paste-text').click()");
+      await until(async()=>await evaluate("$('toast').textContent")==='No text to paste.','empty clipboard notice');
+      assert.equal(await evaluate("state.text"),'Žив');
       await evaluate("$('text').setSelectionRange(0,0);$('copy-text').click()");
       await until(async()=>await clipboard.readText()==='Žив','whole text on clipboard');
       await evaluate("$('text').setSelectionRange(1,2);$('paste-text').click()");
@@ -149,6 +152,9 @@ app.whenReady().then(async()=>{
     assert.deepEqual(p,[255,0,0,255]);
     await evaluate("$('graphics-heading').scrollIntoView({block:'start'})");
     await fs.writeFile(path.join(output,'graphics-interface.png'),(await win.webContents.capturePage()).toPNG());
+  });
+  await check('editor controls, layer order, timelines and reset', async()=>{
+    assert.equal(await evaluate(await fs.readFile(path.join(__dirname,'editor-controls.js'),'utf8')),true);
   });
   await check('drag a logo in the actual preview and retain its editable coordinates',async()=>{
     await evaluate('window.scrollTo(0,0)');
@@ -330,13 +336,38 @@ app.whenReady().then(async()=>{
       const file=target.replace(/webm$/,ext);
       assert.ok((await fs.stat(file)).size>1000);
     }
+    report.rates={};
+    for(const rate of [25,30,50,60,100,120]) {
+      const frames=await evaluate(`(()=>{
+        $('fps').value=String(${rate});$('fps').dispatchEvent(new Event('input',{bubbles:true}));
+        if (state.fps!==${rate} || JSON.parse(localStorage.getItem('kajron-studio-project-v1')).fps!==${rate}) throw Error('Wrong FPS');
+        for (const button of document.querySelectorAll('[data-step-px]')) {
+          if (button.disabled) continue;
+          button.click();
+          if(state.speed!==Number(button.dataset.stepPx)*state.fps) throw Error('Wrong speed');
+        }
+        document.querySelector('[data-step-px="2"]').click();
+        return geometry.frames;
+      })()`);
+      report.rates[rate]=frames;
+      nextSave=path.join(output,'fps-'+rate+'.webm');
+      await evaluate("$('export').click()");
+      await until(async()=>!await evaluate('exporting'),'FPS '+rate,45000);
+      for (const ext of ['webm','mov','mp4']) assert.ok((await fs.stat(path.join(output,'fps-'+rate+'.'+ext))).size>1000);
+    }
+    const afterRates=Number(await evaluate("$('file-number').value"));
+    assert.equal(afterRates,n+7);
+    await evaluate("persist()");
+    win.webContents.reload();
+    await until(async()=>!win.webContents.isLoading()&&await evaluate('fontLibraryLoaded'),'multi-format reload');
+    assert.equal(await evaluate("state.fps===120 && selectedFormats().length===3 && $('export-mp4').checked && $('export-mov').checked && $('export-webm').checked"),true);
     let asked=false;
     dialog.showMessageBox=async(_win,options)=>{asked=options.detail.includes('Simultano Č.mp4');return {response:1};};
     nextSave=target;
     await evaluate("$('export').click()");
     await until(async()=>!await evaluate('exporting'),'cancel sibling overwrite');
     assert.ok(asked);
-    assert.equal(await evaluate("$('file-number').value"),String(n+1));
+    assert.equal(await evaluate("$('file-number').value"),String(afterRates));
     await evaluate("$('text-only-primary').click()");
     assert.ok(await evaluate("!$('export-mp4').checked && $('export-mp4').disabled"));
   });

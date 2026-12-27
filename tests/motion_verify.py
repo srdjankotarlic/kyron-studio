@@ -31,7 +31,7 @@ def verify(engine, output):
     for layer in ['base', 'foreground']:
         Image.new('RGBA', size).save(output / (layer + '.png'))
     Image.new('RGBA', size, 'white').save(output / 'mask.png')
-    for speed, fps, direction in [(30, 60, 'left'), (125, 50, 'right'), (120, 30, 'left'), (105, 25, 'right')]:
+    for speed, fps, direction in [(30, 60, 'left'), (125, 50, 'right'), (120, 30, 'left'), (105, 25, 'right'), (135, 100, 'left'), (120, 120, 'right')]:
         for formats, quality in [(['mov', 'mp4', 'webm'], 'compact'), (['mov'], 'high')]:
             settings = dict(format='mov', quality=quality, fps=fps, motion=direction, speed=speed,
                             resolution='320x320', scope='strip', gap=41, fontSize=20, margin=0, barHeight=48,
@@ -70,7 +70,10 @@ def verify(engine, output):
                     start = (i * size[1] + size[1]//2) * size[0] * 4
                     channel = 0 if fmt == 'mp4' else 3
                     row = raw[start + channel:start + size[0]*4:4]
-                    weights = [(x, row[x]) for x in range(round(center)-8, round(center)+9) if row[x] > 5]
+                    # Keep low-alpha edge samples for lossless PNG. The noise filter
+                    # used for lossy codecs would bias 1/48-pixel edge coverage.
+                    threshold = 0 if fmt == 'mov' and quality == 'compact' else 5
+                    weights = [(x, row[x]) for x in range(round(center)-8, round(center)+9) if row[x] > threshold]
                     positions.append(sum(x*w for x,w in weights) / sum(w for x,w in weights))
                 positions.append(positions[0] + period * (-1 if direction == 'left' else 1))
                 error = max(abs(b-a-step) for a, b in zip(positions, positions[1:]))
