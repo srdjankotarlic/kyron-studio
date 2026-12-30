@@ -12,7 +12,7 @@
 
 ![LIVE i sportski kajron napravljeni u Kyron Studiju, preko snimka trajekta i regate](../assets/demo/kyron-live-and-sports-tickers.gif)
 
-[Pogledaj demo od 30 sekundi (MP4)](../assets/demo/kyron-studio-demo-1080p.mp4)
+[Pogledaj tutorijal na YouTubeu, 2:10 (na engleskom)](https://www.youtube.com/watch?v=TaFahe1bwA0) · [Pogledaj demo od 30 sekundi (MP4)](../assets/demo/kyron-studio-demo-1080p.mp4)
 
 Unesi tekst, dodaj logotip ili grafiku klijenta i izvezi video za prenos, ekran ili montažu. Za prozirnost izaberi WebM ili MOV, a za punu pozadinu MP4. Posle instalacije aplikacija radi lokalno.
 
